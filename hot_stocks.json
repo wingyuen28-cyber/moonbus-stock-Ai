@@ -1,31 +1,170 @@
 {
-  "update_time": "2026-12-02 02:58:00",
-  "update_timestamp": 1796151480,
+  "update_time": "2026-12-02 09:24:00",
+  "update_timestamp": 1796174640,
   "indices": [
     {
       "name": "恒生指數",
       "symbol": "HSI",
-      "price": 22800.89,
-      "pct": -0.44
+      "price": 22635.02,
+      "pct": -0.73
     },
     {
       "name": "恒生科技",
       "symbol": "HSTECH",
-      "price": 3587.07,
-      "pct": -2.31
+      "price": 3567.08,
+      "pct": -0.56
     },
     {
       "name": "上證指數",
       "symbol": "SSEC",
       "price": 3653.22,
-      "pct": -0.58
+      "pct": 0.0
     }
   ],
-  "count": 0,
-  "data": [],
+  "count": 4,
+  "data": [
+    {
+      "code": "07709",
+      "name": "南方东英SK海力士每日杠杆最多2x",
+      "price": 18.1,
+      "change_pct": 10.16,
+      "amount": 29036020.0,
+      "amount_str": "2904萬",
+      "vol_ratio": 0.1,
+      "surge_ratio": 1.0,
+      "surge_ratio_5d": 1.0,
+      "surge_ratio_1d": 1.0,
+      "amount_avg5": 0,
+      "dim": 3,
+      "dim_tag": "暴升爆量",
+      "reason": "暴升爆量 (+10.16% / 量比0.1 / 額增1.0x)",
+      "score": 104.14999999999999
+    },
+    {
+      "code": "02057",
+      "name": "中通快递-W",
+      "price": 159.7,
+      "change_pct": 0.19,
+      "amount": 91944030.0,
+      "amount_str": "9194萬",
+      "vol_ratio": 3.0,
+      "surge_ratio": 1.0,
+      "surge_ratio_5d": 1.0,
+      "surge_ratio_1d": 1.0,
+      "amount_avg5": 0,
+      "dim": 1,
+      "dim_tag": "資金挺進",
+      "reason": "資金挺進 (9194萬 / 5日1.0x / 昨日1.0x)",
+      "score": 29.384403000000002
+    },
+    {
+      "code": "00981",
+      "name": "中芯国际",
+      "price": 54.4,
+      "change_pct": 2.06,
+      "amount": 33057807.0,
+      "amount_str": "3306萬",
+      "vol_ratio": 0.1,
+      "surge_ratio": 1.0,
+      "surge_ratio_5d": 1.0,
+      "surge_ratio_1d": 1.0,
+      "amount_avg5": 0,
+      "dim": 1,
+      "dim_tag": "資金挺進",
+      "reason": "資金挺進 (3306萬 / 5日1.0x / 昨日1.0x)",
+      "score": 25.3657807
+    },
+    {
+      "code": "01347",
+      "name": "华虹宏力",
+      "price": 78.4,
+      "change_pct": 2.08,
+      "amount": 30464128.0,
+      "amount_str": "3046萬",
+      "vol_ratio": 0.1,
+      "surge_ratio": 1.0,
+      "surge_ratio_5d": 1.0,
+      "surge_ratio_1d": 1.0,
+      "amount_avg5": 0,
+      "dim": 1,
+      "dim_tag": "資金挺進",
+      "reason": "資金挺進 (3046萬 / 5日1.0x / 昨日1.0x)",
+      "score": 25.126412799999997
+    }
+  ],
   "categorized": {
-    "dim3": [],
+    "dim3": [
+      {
+        "code": "07709",
+        "name": "南方东英SK海力士每日杠杆最多2x",
+        "price": 18.1,
+        "change_pct": 10.16,
+        "amount": 29036020.0,
+        "amount_str": "2904萬",
+        "vol_ratio": 0.1,
+        "surge_ratio": 1.0,
+        "surge_ratio_5d": 1.0,
+        "surge_ratio_1d": 1.0,
+        "amount_avg5": 0,
+        "dim": 3,
+        "dim_tag": "暴升爆量",
+        "reason": "暴升爆量 (+10.16% / 量比0.1 / 額增1.0x)",
+        "score": 104.14999999999999
+      }
+    ],
     "dim2": [],
-    "dim1": []
+    "dim1": [
+      {
+        "code": "02057",
+        "name": "中通快递-W",
+        "price": 159.7,
+        "change_pct": 0.19,
+        "amount": 91944030.0,
+        "amount_str": "9194萬",
+        "vol_ratio": 3.0,
+        "surge_ratio": 1.0,
+        "surge_ratio_5d": 1.0,
+        "surge_ratio_1d": 1.0,
+        "amount_avg5": 0,
+        "dim": 1,
+        "dim_tag": "資金挺進",
+        "reason": "資金挺進 (9194萬 / 5日1.0x / 昨日1.0x)",
+        "score": 29.384403000000002
+      },
+      {
+        "code": "00981",
+        "name": "中芯国际",
+        "price": 54.4,
+        "change_pct": 2.06,
+        "amount": 33057807.0,
+        "amount_str": "3306萬",
+        "vol_ratio": 0.1,
+        "surge_ratio": 1.0,
+        "surge_ratio_5d": 1.0,
+        "surge_ratio_1d": 1.0,
+        "amount_avg5": 0,
+        "dim": 1,
+        "dim_tag": "資金挺進",
+        "reason": "資金挺進 (3306萬 / 5日1.0x / 昨日1.0x)",
+        "score": 25.3657807
+      },
+      {
+        "code": "01347",
+        "name": "华虹宏力",
+        "price": 78.4,
+        "change_pct": 2.08,
+        "amount": 30464128.0,
+        "amount_str": "3046萬",
+        "vol_ratio": 0.1,
+        "surge_ratio": 1.0,
+        "surge_ratio_5d": 1.0,
+        "surge_ratio_1d": 1.0,
+        "amount_avg5": 0,
+        "dim": 1,
+        "dim_tag": "資金挺進",
+        "reason": "資金挺進 (3046萬 / 5日1.0x / 昨日1.0x)",
+        "score": 25.126412799999997
+      }
+    ]
   }
 }
