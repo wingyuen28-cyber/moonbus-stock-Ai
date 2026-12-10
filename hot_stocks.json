@@ -1,31 +1,67 @@
 {
-  "update_time": "2026-12-10 07:00:09",
-  "update_timestamp": 1796857209,
+  "update_time": "2026-12-10 09:22:15",
+  "update_timestamp": 1796865735,
   "indices": [
     {
       "name": "恒生指數",
       "symbol": "HSI",
-      "price": 22443.29,
-      "pct": -0.49
+      "price": 22348.38,
+      "pct": -0.42
     },
     {
       "name": "恒生科技",
       "symbol": "HSTECH",
-      "price": 3523.02,
-      "pct": -0.73
+      "price": 3516.17,
+      "pct": -0.19
     },
     {
       "name": "上證指數",
       "symbol": "SSEC",
-      "price": 3635.07,
-      "pct": -0.12
+      "price": 3634.97,
+      "pct": -0.0
     }
   ],
-  "count": 0,
-  "data": [],
+  "count": 1,
+  "data": [
+    {
+      "code": "09888",
+      "name": "百度集团-W",
+      "price": 62.2,
+      "change_pct": 0.57,
+      "amount": 33051416.0,
+      "amount_str": "3305萬",
+      "vol_ratio": 0.4,
+      "surge_ratio": 1.0,
+      "surge_ratio_5d": 1.0,
+      "surge_ratio_1d": 1.0,
+      "amount_avg5": 0,
+      "dim": 1,
+      "dim_tag": "資金挺進",
+      "reason": "資金挺進 (3305萬 / 5日1.0x / 昨日1.0x)",
+      "score": 23.8751416
+    }
+  ],
   "categorized": {
     "dim3": [],
     "dim2": [],
-    "dim1": []
+    "dim1": [
+      {
+        "code": "09888",
+        "name": "百度集团-W",
+        "price": 62.2,
+        "change_pct": 0.57,
+        "amount": 33051416.0,
+        "amount_str": "3305萬",
+        "vol_ratio": 0.4,
+        "surge_ratio": 1.0,
+        "surge_ratio_5d": 1.0,
+        "surge_ratio_1d": 1.0,
+        "amount_avg5": 0,
+        "dim": 1,
+        "dim_tag": "資金挺進",
+        "reason": "資金挺進 (3305萬 / 5日1.0x / 昨日1.0x)",
+        "score": 23.8751416
+      }
+    ]
   }
 }
