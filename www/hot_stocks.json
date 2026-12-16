@@ -1,67 +1,31 @@
 {
-  "update_time": "2026-12-16 09:27:14",
-  "update_timestamp": 1797384434,
+  "update_time": "2026-12-16 09:39:10",
+  "update_timestamp": 1797385150,
   "indices": [
     {
       "name": "恒生指數",
       "symbol": "HSI",
-      "price": 21807.98,
-      "pct": -1.44
+      "price": 21745.61,
+      "pct": -1.72
     },
     {
       "name": "恒生科技",
       "symbol": "HSTECH",
-      "price": 3544.45,
-      "pct": -1.45
+      "price": 3511.48,
+      "pct": -2.36
     },
     {
       "name": "上證指數",
       "symbol": "SSEC",
-      "price": 3608.43,
-      "pct": -0.53
+      "price": 3615.7,
+      "pct": -0.33
     }
   ],
-  "count": 1,
-  "data": [
-    {
-      "code": "00100",
-      "name": "MINIMAX-W",
-      "price": 196.0,
-      "change_pct": 1.55,
-      "amount": 35178080.0,
-      "amount_str": "3518萬",
-      "vol_ratio": 0.1,
-      "surge_ratio": 1.0,
-      "surge_ratio_5d": 1.0,
-      "surge_ratio_1d": 1.0,
-      "amount_avg5": 0,
-      "dim": 1,
-      "dim_tag": "資金挺進",
-      "reason": "資金挺進 (3518萬 / 5日1.0x / 昨日1.0x)",
-      "score": 25.067808
-    }
-  ],
+  "count": 0,
+  "data": [],
   "categorized": {
     "dim3": [],
     "dim2": [],
-    "dim1": [
-      {
-        "code": "00100",
-        "name": "MINIMAX-W",
-        "price": 196.0,
-        "change_pct": 1.55,
-        "amount": 35178080.0,
-        "amount_str": "3518萬",
-        "vol_ratio": 0.1,
-        "surge_ratio": 1.0,
-        "surge_ratio_5d": 1.0,
-        "surge_ratio_1d": 1.0,
-        "amount_avg5": 0,
-        "dim": 1,
-        "dim_tag": "資金挺進",
-        "reason": "資金挺進 (3518萬 / 5日1.0x / 昨日1.0x)",
-        "score": 25.067808
-      }
-    ]
+    "dim1": []
   }
 }
