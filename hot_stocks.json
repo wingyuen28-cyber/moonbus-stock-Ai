@@ -1,18 +1,18 @@
 {
-  "update_time": "2026-12-21 15:43:58",
-  "update_timestamp": 1797839038,
+  "update_time": "2026-12-21 16:39:11",
+  "update_timestamp": 1797842351,
   "indices": [
     {
       "name": "恒生指數",
       "symbol": "HSI",
-      "price": 22206.26,
-      "pct": 0.91
+      "price": 22214.8,
+      "pct": 0.95
     },
     {
       "name": "恒生科技",
       "symbol": "HSTECH",
-      "price": 3643.04,
-      "pct": 2.54
+      "price": 3642.78,
+      "pct": 2.53
     },
     {
       "name": "上證指數",
