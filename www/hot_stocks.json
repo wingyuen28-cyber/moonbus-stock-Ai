@@ -1,6 +1,6 @@
 {
-  "update_time": "2026-12-23 16:34:45",
-  "update_timestamp": 1798014885,
+  "update_time": "2026-12-23 23:27:14",
+  "update_timestamp": 1798039634,
   "indices": [
     {
       "name": "恒生指數",
@@ -21,7 +21,7 @@
       "pct": -0.68
     }
   ],
-  "count": 17,
+  "count": 21,
   "data": [
     {
       "code": "00917",
@@ -75,6 +75,23 @@
       "score": 518.95
     },
     {
+      "code": "06687",
+      "name": "聚水潭",
+      "price": 12.37,
+      "change_pct": 20.1,
+      "amount": 93936535.0,
+      "amount_str": "9394萬",
+      "vol_ratio": 10.0,
+      "surge_ratio": 1.0,
+      "surge_ratio_5d": 1.0,
+      "surge_ratio_1d": 1.0,
+      "amount_avg5": 0,
+      "dim": 3,
+      "dim_tag": "暴升爆量",
+      "reason": "暴升爆量 (+20.10% / 量比10.0 / 額增1.0x)",
+      "score": 252.8
+    },
+    {
       "code": "02723",
       "name": "深演智能",
       "price": 67.45,
@@ -90,6 +107,40 @@
       "dim_tag": "暴升爆量",
       "reason": "暴升爆量 (+16.29% / 量比2.4 / 額增1.0x)",
       "score": 176.79999999999998
+    },
+    {
+      "code": "02609",
+      "name": "佰泽医疗",
+      "price": 1.2,
+      "change_pct": 13.21,
+      "amount": 84571249.0,
+      "amount_str": "8457萬",
+      "vol_ratio": 8.7,
+      "surge_ratio": 1.0,
+      "surge_ratio_5d": 1.0,
+      "surge_ratio_1d": 1.0,
+      "amount_avg5": 0,
+      "dim": 3,
+      "dim_tag": "暴升爆量",
+      "reason": "暴升爆量 (+13.21% / 量比8.7 / 額增1.0x)",
+      "score": 177.50000000000003
+    },
+    {
+      "code": "00905",
+      "name": "胡桃资本",
+      "price": 0.45,
+      "change_pct": 12.5,
+      "amount": 6215641.0,
+      "amount_str": "622萬",
+      "vol_ratio": 8.5,
+      "surge_ratio": 1.0,
+      "surge_ratio_5d": 1.0,
+      "surge_ratio_1d": 1.0,
+      "amount_avg5": 0,
+      "dim": 3,
+      "dim_tag": "暴升爆量",
+      "reason": "暴升爆量 (+12.50% / 量比8.5 / 額增1.0x)",
+      "score": 169.7
     },
     {
       "code": "02661",
@@ -109,21 +160,38 @@
       "score": 177.95000000000002
     },
     {
-      "code": "01384",
-      "name": "滴普科技",
-      "price": 7.53,
-      "change_pct": 9.29,
-      "amount": 283068736.0,
-      "amount_str": "2.83億",
-      "vol_ratio": 2.7,
+      "code": "06800",
+      "name": "晶存科技",
+      "price": 374.8,
+      "change_pct": 11.95,
+      "amount": 82362030.0,
+      "amount_str": "8236萬",
+      "vol_ratio": 0.5,
       "surge_ratio": 1.0,
       "surge_ratio_5d": 1.0,
       "surge_ratio_1d": 1.0,
       "amount_avg5": 0,
       "dim": 3,
-      "dim_tag": "首日爆發",
-      "reason": "首日爆發 (+9.29% / 量比2.7 / 額增1.0x)",
-      "score": 108.3
+      "dim_tag": "暴升爆量",
+      "reason": "暴升爆量 (+11.95% / 量比0.5 / 額增1.0x)",
+      "score": 124.05
+    },
+    {
+      "code": "02065",
+      "name": "一微科技",
+      "price": 35.0,
+      "change_pct": 10.48,
+      "amount": 85172688.0,
+      "amount_str": "8517萬",
+      "vol_ratio": 2.6,
+      "surge_ratio": 1.0,
+      "surge_ratio_5d": 1.0,
+      "surge_ratio_1d": 1.0,
+      "amount_avg5": 0,
+      "dim": 3,
+      "dim_tag": "暴升爆量",
+      "reason": "暴升爆量 (+10.48% / 量比2.6 / 額增1.0x)",
+      "score": 120.00000000000001
     },
     {
       "code": "00883",
@@ -367,6 +435,23 @@
         "score": 518.95
       },
       {
+        "code": "06687",
+        "name": "聚水潭",
+        "price": 12.37,
+        "change_pct": 20.1,
+        "amount": 93936535.0,
+        "amount_str": "9394萬",
+        "vol_ratio": 10.0,
+        "surge_ratio": 1.0,
+        "surge_ratio_5d": 1.0,
+        "surge_ratio_1d": 1.0,
+        "amount_avg5": 0,
+        "dim": 3,
+        "dim_tag": "暴升爆量",
+        "reason": "暴升爆量 (+20.10% / 量比10.0 / 額增1.0x)",
+        "score": 252.8
+      },
+      {
         "code": "02723",
         "name": "深演智能",
         "price": 67.45,
@@ -382,6 +467,40 @@
         "dim_tag": "暴升爆量",
         "reason": "暴升爆量 (+16.29% / 量比2.4 / 額增1.0x)",
         "score": 176.79999999999998
+      },
+      {
+        "code": "02609",
+        "name": "佰泽医疗",
+        "price": 1.2,
+        "change_pct": 13.21,
+        "amount": 84571249.0,
+        "amount_str": "8457萬",
+        "vol_ratio": 8.7,
+        "surge_ratio": 1.0,
+        "surge_ratio_5d": 1.0,
+        "surge_ratio_1d": 1.0,
+        "amount_avg5": 0,
+        "dim": 3,
+        "dim_tag": "暴升爆量",
+        "reason": "暴升爆量 (+13.21% / 量比8.7 / 額增1.0x)",
+        "score": 177.50000000000003
+      },
+      {
+        "code": "00905",
+        "name": "胡桃资本",
+        "price": 0.45,
+        "change_pct": 12.5,
+        "amount": 6215641.0,
+        "amount_str": "622萬",
+        "vol_ratio": 8.5,
+        "surge_ratio": 1.0,
+        "surge_ratio_5d": 1.0,
+        "surge_ratio_1d": 1.0,
+        "amount_avg5": 0,
+        "dim": 3,
+        "dim_tag": "暴升爆量",
+        "reason": "暴升爆量 (+12.50% / 量比8.5 / 額增1.0x)",
+        "score": 169.7
       },
       {
         "code": "02661",
@@ -401,21 +520,38 @@
         "score": 177.95000000000002
       },
       {
-        "code": "01384",
-        "name": "滴普科技",
-        "price": 7.53,
-        "change_pct": 9.29,
-        "amount": 283068736.0,
-        "amount_str": "2.83億",
-        "vol_ratio": 2.7,
+        "code": "06800",
+        "name": "晶存科技",
+        "price": 374.8,
+        "change_pct": 11.95,
+        "amount": 82362030.0,
+        "amount_str": "8236萬",
+        "vol_ratio": 0.5,
         "surge_ratio": 1.0,
         "surge_ratio_5d": 1.0,
         "surge_ratio_1d": 1.0,
         "amount_avg5": 0,
         "dim": 3,
-        "dim_tag": "首日爆發",
-        "reason": "首日爆發 (+9.29% / 量比2.7 / 額增1.0x)",
-        "score": 108.3
+        "dim_tag": "暴升爆量",
+        "reason": "暴升爆量 (+11.95% / 量比0.5 / 額增1.0x)",
+        "score": 124.05
+      },
+      {
+        "code": "02065",
+        "name": "一微科技",
+        "price": 35.0,
+        "change_pct": 10.48,
+        "amount": 85172688.0,
+        "amount_str": "8517萬",
+        "vol_ratio": 2.6,
+        "surge_ratio": 1.0,
+        "surge_ratio_5d": 1.0,
+        "surge_ratio_1d": 1.0,
+        "amount_avg5": 0,
+        "dim": 3,
+        "dim_tag": "暴升爆量",
+        "reason": "暴升爆量 (+10.48% / 量比2.6 / 額增1.0x)",
+        "score": 120.00000000000001
       }
     ],
     "dim2": [
