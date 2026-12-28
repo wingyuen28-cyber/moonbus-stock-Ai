@@ -1,24 +1,24 @@
 {
-  "update_time": "2026-12-25 23:25:25",
-  "update_timestamp": 1798212325,
+  "update_time": "2026-12-28 09:39:52",
+  "update_timestamp": 1798421992,
   "indices": [
     {
       "name": "恒生指數",
       "symbol": "HSI",
-      "price": 22697.41,
-      "pct": 0.46
+      "price": 22572.34,
+      "pct": -0.55
     },
     {
       "name": "恒生科技",
       "symbol": "HSTECH",
-      "price": 3621.78,
-      "pct": 0.81
+      "price": 3559.09,
+      "pct": -1.73
     },
     {
       "name": "上證指數",
       "symbol": "SSEC",
-      "price": 3557.74,
-      "pct": -0.72
+      "price": 3555.62,
+      "pct": -0.06
     }
   ],
   "count": 0,
