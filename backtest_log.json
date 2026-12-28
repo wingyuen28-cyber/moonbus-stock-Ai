@@ -164,5 +164,171 @@
         "score": 45.53
       }
     ]
+  },
+  {
+    "date": "2026-12-29",
+    "time": "2026-12-29 02:14:56",
+    "stocks": [
+      {
+        "code": "08527",
+        "name": "聚利宝控股",
+        "dim": 3,
+        "price": 0.505,
+        "change_pct": 50.75,
+        "score": 528.95
+      },
+      {
+        "code": "01956",
+        "name": "中科闻歌",
+        "dim": 3,
+        "price": 50.45,
+        "change_pct": 43.73,
+        "score": 507.7
+      },
+      {
+        "code": "02211",
+        "name": "大健康国际",
+        "dim": 3,
+        "price": 0.95,
+        "change_pct": 23.38,
+        "score": 248.65
+      },
+      {
+        "code": "00568",
+        "name": "山东墨龙",
+        "dim": 3,
+        "price": 2.695,
+        "change_pct": 15.91,
+        "score": 178.75
+      },
+      {
+        "code": "01389",
+        "name": "美捷汇控股",
+        "dim": 3,
+        "price": 0.44,
+        "change_pct": 15.79,
+        "score": 467.55
+      },
+      {
+        "code": "00751",
+        "name": "创维集团",
+        "dim": 3,
+        "price": 3.42,
+        "change_pct": 13.06,
+        "score": 255.9
+      },
+      {
+        "code": "01675",
+        "name": "亚信科技",
+        "dim": 3,
+        "price": 3.13,
+        "change_pct": 11.59,
+        "score": 161.85
+      },
+      {
+        "code": "00017",
+        "name": "新世界发展",
+        "dim": 3,
+        "price": 3.395,
+        "change_pct": 9.69,
+        "score": 107.9
+      },
+      {
+        "code": "03364",
+        "name": "袁记食品",
+        "dim": 3,
+        "price": 28.54,
+        "change_pct": 9.01,
+        "score": 104.15
+      },
+      {
+        "code": "08279",
+        "name": "亚博科技控股",
+        "dim": 3,
+        "price": 1.21,
+        "change_pct": 9.01,
+        "score": 103.6
+      },
+      {
+        "code": "00883",
+        "name": "中国海洋石油",
+        "dim": 1,
+        "price": 22.08,
+        "change_pct": 1.38,
+        "score": 132.23
+      },
+      {
+        "code": "02318",
+        "name": "中国平安",
+        "dim": 1,
+        "price": 51.5,
+        "change_pct": 0.59,
+        "score": 129.82
+      },
+      {
+        "code": "09618",
+        "name": "京东集团-SW",
+        "dim": 1,
+        "price": 108.0,
+        "change_pct": 0.75,
+        "score": 115.51
+      },
+      {
+        "code": "00857",
+        "name": "中国石油股份",
+        "dim": 1,
+        "price": 9.85,
+        "change_pct": 0.66,
+        "score": 69.02
+      },
+      {
+        "code": "01088",
+        "name": "中国神华",
+        "dim": 1,
+        "price": 42.12,
+        "change_pct": 0.05,
+        "score": 67.28
+      },
+      {
+        "code": "02328",
+        "name": "中国财险",
+        "dim": 1,
+        "price": 17.2,
+        "change_pct": 0.76,
+        "score": 64.1
+      },
+      {
+        "code": "00762",
+        "name": "中国联通",
+        "dim": 1,
+        "price": 5.18,
+        "change_pct": 1.47,
+        "score": 59.65
+      },
+      {
+        "code": "02672",
+        "name": "白鸽在线",
+        "dim": 1,
+        "price": 15.15,
+        "change_pct": 1.13,
+        "score": 54.9
+      },
+      {
+        "code": "01766",
+        "name": "中国中车",
+        "dim": 1,
+        "price": 5.81,
+        "change_pct": 3.11,
+        "score": 55.35
+      },
+      {
+        "code": "03898",
+        "name": "时代电气",
+        "dim": 1,
+        "price": 32.74,
+        "change_pct": 3.61,
+        "score": 55.02
+      }
+    ]
   }
 ]
