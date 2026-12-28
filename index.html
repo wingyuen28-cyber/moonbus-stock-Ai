@@ -386,11 +386,17 @@ function renderHotList(){
   if(box1) box1.innerHTML = buildRowHtml(dim1, 1);
 }
 
+function inTradingHours(){
+  var now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Hong_Kong'}));
+  var day=now.getDay(); if(day==0||day==6) return false;
+  var mins=now.getHours()*60+now.getMinutes();
+  return mins>=9*60+30 && mins<=16*60+20;
+}
 function init(){
   loadHot();
   refreshData();
-  setInterval(refreshData, 8000); // 每 8 秒拉取一次即時行情（三大指數 + 自選股 + 異動股）
-  setInterval(loadHot, 8000);     // 每 8 秒拉取一次最新候選清單 JSON
+  setInterval(function(){ if(inTradingHours()) refreshData(); }, 8000);
+  setInterval(function(){ if(inTradingHours()) loadHot(); }, 60000);
 }
 
 if(document.readyState=='loading'){ document.addEventListener('DOMContentLoaded', init); } else { init(); }

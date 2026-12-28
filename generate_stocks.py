@@ -105,10 +105,25 @@ def fetch_avg_amount_batch(codes):
   return mp
 
 
+def fetch_hsi_pct():
+  try:
+    r = fetch_with_retry("https://qt.gtimg.cn/q=r_hkHSI", headers=HEADERS_TENCENT, timeout=8, retries=2)
+    m = re.search(r'v_r_hkHSI="(.*?)"', r.text if r else "")
+    if m:
+      p = m.group(1).split("~")
+      pr, pv = safe_float(p[3]), safe_float(p[4])
+      if pr > 0 and pv > 0:
+        return (pr - pv) / pv * 100
+  except Exception:
+    pass
+  return 0.0
+
+
 def fetch_full_market_anomalies():
   """全市場掃描三維度異動股票"""
   th = get_time_weighted_thresholds()
-  scans = [{"fid": "f6", "pz": "400"}, {"fid": "f3", "pz": "200"}]
+  hsi_pct = fetch_hsi_pct()
+  scans = [{"fid": "f6", "pz": "600"}, {"fid": "f3", "pz": "300"}, {"fid": "f10", "pz": "300"}]
   all_items = []
   seen = set()
 
@@ -165,7 +180,7 @@ def fetch_full_market_anomalies():
     if (pct >= 3.0 or vol >= 1.5 or turn >= 15000000) and pct > 0:
       cands.append(c)
 
-  avg_map = fetch_avg_amount_batch(cands[:60])
+  avg_map = fetch_avg_amount_batch(cands[:120])
   d3, d2, d1 = [], [], []
 
   for base, pct, vol, turn in temp:
@@ -182,7 +197,8 @@ def fetch_full_market_anomalies():
     base["surge_ratio_1d"] = round(r1, 2)
     base["amount_avg5"] = round(avg5, 2) if avg5 else 0
 
-    if pct >= th["dim3_pct"] or (vol >= th["dim3_vol"] and pct >= 5.0):
+    rel = pct - hsi_pct
+    if rel >= th["dim3_pct"] or (vol >= th["dim3_vol"] and rel >= 5.0):
       tag = "暴升爆量" if pct >= 10 else "首日爆發"
       d3.append({
           **base,
@@ -281,6 +297,16 @@ def main():
   ano = fetch_full_market_anomalies()
   ids = fetch_indices()
 
+  # 空數據保護：攞唔到數據唔好覆蓋舊檔
+  if len(ano["combined"]) == 0 and os.path.exists("hot_stocks.json"):
+    try:
+      old = json.load(open("hot_stocks.json", encoding="utf-8"))
+      if old.get("count", 0) > 0:
+        print("WARN: empty scan, keeping previous hot_stocks.json")
+        return
+    except Exception:
+      pass
+
   out = {
       "update_time": datetime.now(HK_TZ).strftime("%Y-%m-%d %H:%M:%S"),
       "update_timestamp": int(time.time()),
@@ -300,6 +326,20 @@ def main():
   os.makedirs("www", exist_ok=True)
   with open("www/hot_stocks.json", "w", encoding="utf-8") as f:
     json.dump(out, f, ensure_ascii=False, indent=2)
+
+  # 回測記錄：每日入榜股票存檔，追蹤之後表現
+  try:
+    log_path = "backtest_log.json"
+    log = json.load(open(log_path, encoding="utf-8")) if os.path.exists(log_path) else []
+    today = datetime.now(HK_TZ).strftime("%Y-%m-%d")
+    log = [e for e in log if e.get("date") != today]
+    log.append({"date": today, "time": out["update_time"],
+                "stocks": [{"code": x["code"], "name": x["name"], "dim": x["dim"],
+                            "price": x["price"], "change_pct": x["change_pct"],
+                            "score": round(x.get("score", 0), 2)} for x in ano["combined"]]})
+    json.dump(log[-120:], open(log_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+  except Exception as e:
+    print(f"backtest log error: {e}")
 
   print(f"SUCCESS: Generated {len(ano['combined'])} stocks @ {out['update_time']}")
 
