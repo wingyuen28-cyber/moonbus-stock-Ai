@@ -14,6 +14,7 @@
 
 <script>
 var lastAmountMap = {};
+var speedScoreMap = {};
 var DEFAULT_WATCH=["00700","09988","03690","01816","02342"];
 var TRAD={"00700":"騰訊控股","09988":"阿里巴巴","03690":"美團","02342":"京信通信","01816":"中廣核電力"};
 var w=null;try{w=JSON.parse(localStorage.getItem('mb_watch_v33')||'null')}catch(e){w=null}
@@ -190,27 +191,45 @@ function calcPro(s) {
   var deltaAmt = Math.max(0, s.amount - lastAmt);
   lastAmountMap[s.code] = s.amount;
 
-  var burstScore = 0;
-  if (s.pct >= 15) burstScore = 40;
-  else if (s.pct >= 8) burstScore = 30;
-  else if (s.pct >= 3) burstScore = 20;
-  else if (s.pct > 0) burstScore = 10;
+  // AI評分新公式（2026-12-30 Moon 批准）：動能30 + 量比25 + 資金20 + 日內位置15 + 成交速度10
+  // 舊公式問題：量比冇入分、8秒成交跳動、跌市都高分、分數一級級跳。
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
 
-  var mainScore = deltaAmt >= 2e6 ? 35 : (deltaAmt >= 5e5 ? 25 : (deltaAmt >= 1e5 ? 15 : 5));
-  var capitalScore = s.amount >= 3e7 ? 25 : (s.amount >= 1e7 ? 15 : 5);
-  var total = Math.min(99, Math.max(5, burstScore + mainScore + capitalScore));
-  
+  // 1) 升幅動能30分：連續計分，升加分、跌扣分，0%係15分
+  var momentumScore = clamp(15 + s.pct * 2, 0, 30);
+
+  // 2) 量比25分：用東財真數據，1.0約11分，1.5約16分，2.5約滿分；未攞到俾中性10分
+  var vr = volRatioMap[s.code];
+  var volScore = (vr === undefined || isNaN(vr)) ? 10 : clamp(11 + (vr - 1) * 9, 0, 25);
+
+  // 3) 資金規模20分：成交額用對數計，唔再一級級跳
+  var capitalScore = s.amount > 0 ? clamp((Math.log10(s.amount) - 6) / 2.5 * 20, 0, 20) : 0;
+
+  // 4) 日內位置15分：股價貼近全日高位代表買盤承接強，貼低位弱
+  var posScore = (s.high > s.low) ? clamp((s.price - s.low) / (s.high - s.low), 0, 1) * 15 : 7.5;
+
+  // 5) 成交速度10分：8秒成交額平滑計算，避免數據源更新慢時分數跳動
+  var speedRaw = deltaAmt >= 2e6 ? 10 : (deltaAmt >= 5e5 ? 7 : (deltaAmt >= 1e5 ? 4 : (deltaAmt > 0 ? 2 : 0)));
+  if(speedScoreMap[s.code] === undefined) speedScoreMap[s.code] = speedRaw;
+  else speedScoreMap[s.code] = speedScoreMap[s.code] * 0.5 + speedRaw * 0.5;
+  var speedScore = speedScoreMap[s.code];
+
+  var total = Math.round(clamp(momentumScore + volScore + capitalScore + posScore + speedScore, 0, 100));
+
+  // 三維度訊號數：升幅、量比、資金各中一項
   var dimCount = 0;
-  if (burstScore >= 20) dimCount = 3;
-  else if (mainScore >= 25 || weibi > 20) dimCount = 2;
-  else if (capitalScore >= 15) dimCount = 1;
+  if (s.pct >= 3) dimCount++;
+  if (vr !== undefined && vr >= 1.5) dimCount++;
+  if (s.amount >= 3e7) dimCount++;
 
-  var rating = '平淡', strat = '觀望';
-  if (s.pct >= 10 && s.amount >= 1e7) { rating = '暴升爆量'; strat = '強勢追縱'; }
-  else if (weibi > 30 && deltaAmt > 5e5 && s.pct > 1) { rating = '主買爆量'; strat = '順勢追漲'; }
-  else if (weibi > 40 && deltaAmt < 1e5) { rating = '虛高掛單'; strat = '小心誘多'; }
-  else if (weibi < -30 && deltaAmt > 5e5 && s.pct < -1) { rating = '主力拋售'; strat = '急跌避險'; }
-  else if (total >= 50) { rating = '溫和異動'; strat = '逢低關注'; }
+  var rating, strat;
+  if (s.pct <= -3 && vr !== undefined && vr >= 1.5) { rating = '放量下跌'; strat = '小心避險'; }
+  else if (s.pct >= 10 && vr !== undefined && vr >= 1.5) { rating = '暴升爆量'; strat = '強勢追縱'; }
+  else if (total >= 75) { rating = '強勢異動'; strat = '強勢追縱'; }
+  else if (total >= 60) { rating = '明顯活躍'; strat = '順勢關注'; }
+  else if (total >= 45) { rating = '溫和關注'; strat = '留意承接'; }
+  else if (total >= 30) { rating = '平淡'; strat = '觀望'; }
+  else { rating = (vr !== undefined && vr < 0.8) ? '弱勢縮量' : '弱勢'; strat = '觀望'; }
 
   var vwap = (s.high + s.low + s.price) / 3;
   return { 
@@ -220,7 +239,7 @@ function calcPro(s) {
     sup: Math.min(s.low, vwap * 0.985).toFixed(3), 
     resi: Math.max(s.high, vwap * 1.015).toFixed(3), 
     strat: strat, 
-    comment: `量比 ${volRatioText(s.code)} | 委比 ${totalOrders > 0 ? weibi.toFixed(1) + '%' : '--'} | 8秒成交 $${fmtAmt(deltaAmt)} | ${rating}`
+    comment: `量比 ${volRatioText(s.code)} | 委比 ${totalOrders > 0 ? weibi.toFixed(1) + '%' : '--'} | 8秒成交 $${fmtAmt(deltaAmt)} | ${rating}\n評分組成：動能${Math.round(momentumScore)}/30 量比${Math.round(volScore)}/25 資金${Math.round(capitalScore)}/20 位置${Math.round(posScore)}/15 速度${Math.round(speedScore)}/10`
   };
 }
 
