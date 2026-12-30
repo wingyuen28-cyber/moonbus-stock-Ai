@@ -138,6 +138,34 @@ function fetchQ(codes){
   });
 }
 
+// 量比（2026-12-30 Moon 要求加入）：東方財富免費源 f50 欄位，港股有真數
+// 實測 2026-12-30 15:01：00700 量比0.88、01816 量比0.87
+var volRatioMap = {};
+var volRatioAt = {};
+function fetchVolRatio(code){
+  var now = Date.now();
+  if(volRatioAt[code] && now - volRatioAt[code] < 30000) return;
+  volRatioAt[code] = now;
+  var cb = 'mbvr_' + code + '_' + now;
+  var s = document.createElement('script');
+  window[cb] = function(r){
+    try{
+      if(r && r.data && r.data.f50 !== undefined && r.data.f50 !== null){
+        volRatioMap[code] = parseFloat(r.data.f50);
+        if(cur === code){
+          var el = document.getElementById('ba-ratio');
+          if(el) el.innerText = '量比 ' + volRatioMap[code].toFixed(2);
+        }
+      }
+    }catch(e){}
+    delete window[cb];
+    if(s.parentNode) s.parentNode.removeChild(s);
+  };
+  s.onerror = function(){ delete window[cb]; if(s.parentNode) s.parentNode.removeChild(s); };
+  s.src = 'https://push2.eastmoney.com/api/qt/stock/get?secid=116.' + code + '&fltt=2&invt=2&fields=f50,f57&cb=' + cb;
+  document.body.appendChild(s);
+}
+
 function calcPro(s) {
   var bSum = 0, aSum = 0;
   for (var j = 0; j < s.bids.length; j++) bSum += s.bids[j].vol;
@@ -179,7 +207,7 @@ function calcPro(s) {
     sup: Math.min(s.low, vwap * 0.985).toFixed(3), 
     resi: Math.max(s.high, vwap * 1.015).toFixed(3), 
     strat: strat, 
-    comment: `委比 ${totalOrders > 0 ? weibi.toFixed(1) + '%' : '--（免費源無掛單量）'} | 8秒成交 $${fmtAmt(deltaAmt)} | ${rating}`
+    comment: `量比 ${volRatioMap[s.code] !== undefined ? volRatioMap[s.code].toFixed(2) : '--'} | 委比 ${totalOrders > 0 ? weibi.toFixed(1) + '%' : '--'} | 8秒成交 $${fmtAmt(deltaAmt)} | ${rating}`
   };
 }
 
@@ -291,7 +319,10 @@ async function refreshData(){
         document.getElementById('ask-list').innerHTML = ah;
         document.getElementById('ba-spread').innerText = '差價 ' + (s2.asks[0]&&s2.bids[0] ? (s2.asks[0].price-s2.bids[0].price).toFixed(3) : '--');
       }
-      document.getElementById('ba-ratio').innerText = '買賣比 ' + (s2.ratio===null ? '--（免費源無掛單量）' : s2.ratio.toFixed(2));
+      fetchVolRatio(s2.code);
+      document.getElementById('ba-ratio').innerText = s2.ratio===null
+        ? ('量比 ' + (volRatioMap[s2.code] !== undefined ? volRatioMap[s2.code].toFixed(2) : '載入中'))
+        : ('買賣比 ' + s2.ratio.toFixed(2) + ' | 量比 ' + (volRatioMap[s2.code] !== undefined ? volRatioMap[s2.code].toFixed(2) : '--'));
       
       var ai = calcPro(s2);
       document.getElementById('ai-score').innerText = ai.total + ' /100';
