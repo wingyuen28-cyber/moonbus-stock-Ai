@@ -107,9 +107,10 @@ function fetchQ(codes){
         var bSum = 0, aSum = 0;
         for(var j=0; j<bids.length; j++) bSum += bids[j].vol;
         for(var k=0; k<asks.length; k++) aSum += asks[k].vol;
-        var ratio = bSum / (aSum || 1);
-        if(ratio > 9.9) ratio = 9.9;
-        if(ratio < 0.1) ratio = 0.1;
+        // 港股免費源只俾買賣價、掛單量係0（2026-12-30 驗證）：無量就唔計買賣比，避免假數
+        var ratio = (bSum + aSum) > 0 ? bSum / (aSum || 1) : null;
+        if(ratio !== null && ratio > 9.9) ratio = 9.9;
+        if(ratio !== null && ratio < 0.1) ratio = 0.1;
 
         o[code] = {
           code: code,
@@ -178,7 +179,7 @@ function calcPro(s) {
     sup: Math.min(s.low, vwap * 0.985).toFixed(3), 
     resi: Math.max(s.high, vwap * 1.015).toFixed(3), 
     strat: strat, 
-    comment: `委比 ${weibi.toFixed(1)}% | 8秒成交 $${fmtAmt(deltaAmt)} | ${rating}` 
+    comment: `委比 ${totalOrders > 0 ? weibi.toFixed(1) + '%' : '--（免費源無掛單量）'} | 8秒成交 $${fmtAmt(deltaAmt)} | ${rating}`
   };
 }
 
@@ -277,13 +278,13 @@ async function refreshData(){
       document.getElementById('d-vol').innerText = fmtAmt(s2.vol);
       document.getElementById('d-range').innerText = (((s2.high-s2.low)/s2.prev*100)||0).toFixed(2) + '%';
       
-      var bh = ''; for(var b=0; b<s2.bids.length&&b<5; b++) bh += '<div class="flex justify-between"><span>$'+fmtP(s2.bids[b].price)+'</span><span>'+fmtAmt(s2.bids[b].vol)+'</span></div>';
+      var bh = ''; for(var b=0; b<s2.bids.length&&b<5; b++) bh += '<div class="flex justify-between"><span>買 $'+fmtP(s2.bids[b].price)+'</span><span>'+(s2.bids[b].vol>0?fmtAmt(s2.bids[b].vol):'--')+'</span></div>';
       document.getElementById('bid-list').innerHTML = bh;
-      var ah = ''; for(var a=0; a<s2.asks.length&&a<5; a++) ah += '<div class="flex justify-between"><span>$'+fmtP(s2.asks[a].price)+'</span><span>'+fmtAmt(s2.asks[a].vol)+'</span></div>';
+      var ah = ''; for(var a=0; a<s2.asks.length&&a<5; a++) ah += '<div class="flex justify-between"><span>賣 $'+fmtP(s2.asks[a].price)+'</span><span>'+(s2.asks[a].vol>0?fmtAmt(s2.asks[a].vol):'--')+'</span></div>';
       document.getElementById('ask-list').innerHTML = ah;
-      
+
       document.getElementById('ba-spread').innerText = '差價 ' + (s2.asks[0]&&s2.bids[0] ? (s2.asks[0].price-s2.bids[0].price).toFixed(3) : '--');
-      document.getElementById('ba-ratio').innerText = '買賣比 ' + s2.ratio.toFixed(2);
+      document.getElementById('ba-ratio').innerText = '買賣比 ' + (s2.ratio===null ? '--（免費源無掛單量）' : s2.ratio.toFixed(2));
       
       var ai = calcPro(s2);
       document.getElementById('ai-score').innerText = ai.total + ' /100';
