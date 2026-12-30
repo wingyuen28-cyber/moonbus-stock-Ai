@@ -365,15 +365,15 @@
   },
   {
     "date": "2026-12-30",
-    "time": "2026-12-30 15:51:30",
+    "time": "2026-12-30 16:01:01",
     "stocks": [
       {
         "code": "06678",
         "name": "芯天下",
         "dim": 3,
-        "price": 81.05,
-        "change_pct": 113.97,
-        "score": 1146.7
+        "price": 81.4,
+        "change_pct": 114.89,
+        "score": 1155.9
       },
       {
         "code": "06155",
@@ -387,81 +387,121 @@
         "code": "01959",
         "name": "中聚投资",
         "dim": 3,
-        "price": 3.94,
-        "change_pct": 22.36,
-        "score": 231.35
-      },
-      {
-        "code": "01956",
-        "name": "中科闻歌",
-        "dim": 3,
-        "price": 43.38,
-        "change_pct": 15.99,
-        "score": 177.35
+        "price": 3.92,
+        "change_pct": 21.74,
+        "score": 225.15
       },
       {
         "code": "01053",
         "name": "重庆钢铁股份",
         "dim": 3,
-        "price": 0.79,
-        "change_pct": 14.49,
-        "score": 230.95
+        "price": 0.785,
+        "change_pct": 13.77,
+        "score": 224.0
       },
       {
         "code": "06657",
         "name": "百望股份",
         "dim": 3,
-        "price": 14.98,
-        "change_pct": 14.09,
-        "score": 167.7
-      },
-      {
-        "code": "02068",
-        "name": "中铝国际",
-        "dim": 3,
-        "price": 1.525,
-        "change_pct": 12.96,
-        "score": 731.55
+        "price": 14.88,
+        "change_pct": 13.33,
+        "score": 160.4
       },
       {
         "code": "00570",
         "name": "中国中药",
         "dim": 3,
-        "price": 1.33,
-        "change_pct": 12.71,
-        "score": 148.95
+        "price": 1.335,
+        "change_pct": 13.14,
+        "score": 153.7
+      },
+      {
+        "code": "02068",
+        "name": "中铝国际",
+        "dim": 3,
+        "price": 1.52,
+        "change_pct": 12.59,
+        "score": 729.75
       },
       {
         "code": "02465",
         "name": "龙蟠科技",
         "dim": 3,
-        "price": 6.585,
-        "change_pct": 11.23,
-        "score": 126.3
+        "price": 6.595,
+        "change_pct": 11.4,
+        "score": 128.0
+      },
+      {
+        "code": "01933",
+        "name": "元力控股",
+        "dim": 3,
+        "price": 1.11,
+        "change_pct": 11.0,
+        "score": 115.5
       },
       {
         "code": "02211",
         "name": "大健康国际",
         "dim": 3,
-        "price": 1.355,
-        "change_pct": 10.61,
-        "score": 113.1
+        "price": 1.35,
+        "change_pct": 10.2,
+        "score": 112.0
+      },
+      {
+        "code": "00895",
+        "name": "东江环保",
+        "dim": 2,
+        "price": 1.335,
+        "change_pct": 1.52,
+        "score": 460.64
+      },
+      {
+        "code": "82822",
+        "name": "南方A50-R",
+        "dim": 2,
+        "price": 11.36,
+        "change_pct": 1.88,
+        "score": 234.96
+      },
+      {
+        "code": "00328",
+        "name": "ALCO HOLDINGS",
+        "dim": 2,
+        "price": 0.47,
+        "change_pct": 2.17,
+        "score": 207.14
+      },
+      {
+        "code": "01560",
+        "name": "星星集团",
+        "dim": 2,
+        "price": 5.25,
+        "change_pct": 3.75,
+        "score": 196.3
       },
       {
         "code": "00728",
         "name": "中国电信",
         "dim": 2,
-        "price": 4.75,
-        "change_pct": 3.6,
-        "score": 95.0
+        "price": 4.755,
+        "change_pct": 3.71,
+        "score": 95.62
       },
       {
         "code": "00291",
         "name": "华润啤酒",
         "dim": 2,
-        "price": 24.48,
-        "change_pct": 4.35,
-        "score": 84.3
+        "price": 24.5,
+        "change_pct": 4.43,
+        "score": 84.66
+      },
+      {
+        "code": "00902",
+        "name": "华能国际电力股份",
+        "dim": 2,
+        "price": 6.385,
+        "change_pct": 2.49,
+        "score": 66.58
       },
       {
         "code": "02800",
@@ -469,31 +509,31 @@
         "dim": 1,
         "price": 22.9,
         "change_pct": 1.06,
-        "score": 1261.31
+        "score": 1293.62
       },
       {
         "code": "03033",
         "name": "南方恒生科技",
         "dim": 1,
-        "price": 3.456,
-        "change_pct": 0.41,
-        "score": 1108.86
+        "price": 3.454,
+        "change_pct": 0.35,
+        "score": 1119.31
       },
       {
         "code": "02828",
         "name": "恒生中国企业",
         "dim": 1,
-        "price": 79.66,
-        "change_pct": 1.17,
-        "score": 762.3
+        "price": 79.62,
+        "change_pct": 1.12,
+        "score": 773.92
       },
       {
         "code": "00700",
         "name": "腾讯控股",
         "dim": 1,
-        "price": 353.6,
-        "change_pct": 1.55,
-        "score": 579.15
+        "price": 353.2,
+        "change_pct": 1.44,
+        "score": 597.65
       },
       {
         "code": "09988",
@@ -501,7 +541,7 @@
         "dim": 1,
         "price": 81.8,
         "change_pct": 1.11,
-        "score": 380.97
+        "score": 396.79
       },
       {
         "code": "00883",
@@ -509,39 +549,39 @@
         "dim": 1,
         "price": 22.42,
         "change_pct": 1.45,
-        "score": 201.51
+        "score": 204.35
       },
       {
         "code": "01810",
         "name": "小米集团-W",
         "dim": 1,
-        "price": 24.12,
-        "change_pct": 0.58,
-        "score": 193.98
+        "price": 24.1,
+        "change_pct": 0.5,
+        "score": 201.1
       },
       {
         "code": "00981",
         "name": "中芯国际",
         "dim": 1,
-        "price": 42.46,
-        "change_pct": 0.81,
-        "score": 189.27
+        "price": 42.4,
+        "change_pct": 0.66,
+        "score": 193.0
       },
       {
         "code": "00939",
         "name": "建设银行",
         "dim": 1,
-        "price": 10.66,
-        "change_pct": 1.43,
-        "score": 186.66
+        "price": 10.65,
+        "change_pct": 1.33,
+        "score": 192.04
       },
       {
         "code": "03690",
         "name": "美团-W",
         "dim": 1,
-        "price": 69.7,
-        "change_pct": 1.31,
-        "score": 182.21
+        "price": 69.75,
+        "change_pct": 1.38,
+        "score": 189.04
       }
     ]
   }
