@@ -318,7 +318,65 @@ function renderIndicesBar(idxs) {
 
 function drawChart(){try{var prices=ticks[cur]||[];if(prices.length<2)return;var cv=document.getElementById('priceChart');if(!cv)return;var ctx=cv.getContext('2d');if(chartObj)chartObj.destroy();var labels=[];for(var i=0;i<prices.length;i++)labels.push(''+i);var s=detail[cur];var up=s&&s.pct>=0;var col=up?'#10b981':'#ef4444';var bg=up?'rgba(16,185,129,0.25)':'rgba(239,68,68,0.25)';var ds={data:prices,borderColor:col,backgroundColor:bg,borderWidth:2,fill:true,tension:0.35,pointRadius:0};var cfg={type:'line',data:{labels:labels,datasets:[ds]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{position:'right',grid:{color:'#222'},ticks:{color:'#888',font:{size:10}}}}}};chartObj=new Chart(ctx,cfg);}catch(e){console.log('chart err',e)}}
 function pick(c){cur=norm(c);switchTab(2);refreshData()}
-function switchTab(n){document.getElementById('tab1-wrap').classList.toggle('hidden',n==2);document.getElementById('tab2-content').classList.toggle('hidden',n!=2);document.getElementById('tab1-btn').className=n==1?"flex-1 py-2.5 text-sm rounded-lg bg-white text-black font-black":"flex-1 py-2.5 text-sm rounded-lg text-zinc-400";document.getElementById('tab2-btn').className=n==2?"flex-1 py-2.5 text-sm rounded-lg bg-white text-black font-black":"flex-1 py-2.5 text-sm rounded-lg text-zinc-400"}
+// 返回鍵行為（2026-12-30 Moon 要求）：深度分析按返回一下返自選版面；
+// 自選版面連按兩下返回先退出頁面，第一次會彈提示。
+var currentTab = 1;
+var guardPushed = false;
+var exitArmedAt = 0;
+function applyTab(n){
+  currentTab = n;
+  document.getElementById('tab1-wrap').classList.toggle('hidden',n==2);
+  document.getElementById('tab2-content').classList.toggle('hidden',n!=2);
+  document.getElementById('tab1-btn').className=n==1?"flex-1 py-2.5 text-sm rounded-lg bg-white text-black font-black":"flex-1 py-2.5 text-sm rounded-lg text-zinc-400";
+  document.getElementById('tab2-btn').className=n==2?"flex-1 py-2.5 text-sm rounded-lg bg-white text-black font-black":"flex-1 py-2.5 text-sm rounded-lg text-zinc-400";
+}
+function armBackGuard(){
+  if(guardPushed) return;
+  try{ history.pushState({mbGuard:1},''); guardPushed = true; }catch(e){}
+}
+function showExitToast(){
+  var t = document.getElementById('exit-toast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'exit-toast';
+    t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:99;background:rgba(0,0,0,0.85);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid #444;pointer-events:none;transition:opacity .3s';
+    document.body.appendChild(t);
+  }
+  t.innerText = '再按一次返回退出';
+  t.style.opacity = '1';
+  clearTimeout(t._hide);
+  t._hide = setTimeout(function(){ t.style.opacity = '0'; }, 2000);
+}
+function switchTab(n){
+  if(n === currentTab){ if(n === 1) armBackGuard(); return; }
+  applyTab(n);
+  exitArmedAt = 0;
+  try{
+    if(n === 2) history.pushState({mbTab:2},'');
+    else armBackGuard();
+  }catch(e){}
+}
+window.addEventListener('popstate', function(e){
+  if(currentTab === 2){
+    applyTab(1);
+    exitArmedAt = 0;
+    if(e.state && e.state.mbGuard){ guardPushed = true; }
+    else { guardPushed = false; armBackGuard(); }
+    return;
+  }
+  guardPushed = false;
+  var now = Date.now();
+  if(exitArmedAt && now - exitArmedAt < 2000){
+    exitArmedAt = 0;
+    history.back();
+    return;
+  }
+  exitArmedAt = now;
+  showExitToast();
+  armBackGuard();
+});
+// 第一次觸碰版面就裝好返回守衛（瀏覽器要求有用戶操作先計歷史記錄）
+document.addEventListener('pointerdown', function(){ if(currentTab === 1) armBackGuard(); }, {once:true});
 
 async function loadHot(){
   try{
