@@ -93,12 +93,14 @@ function fetchQ(codes){
         var low = parseFloat(p[34]) || price;
         var vol = parseFloat(p[6]) || 0;
         var amt = parseFloat(p[37]) || 0;
+        // 騰訊接口五檔盤口（2026-12-30 Moon 要求驗證後修正欄位）：
+        // 買一至買五價/量交替喺 p[9..18]，賣一至賣五價/量交替喺 p[19..28]
         var bids = [], asks = [];
         for(var i=0; i<5; i++){
-          var bp = parseFloat(p[9+i]) || 0;
-          var bv = parseFloat(p[19+i]) || 0;
-          var ap = parseFloat(p[29+i]) || 0;
-          var av = parseFloat(p[39+i]) || 0;
+          var bp = parseFloat(p[9+2*i]) || 0;
+          var bv = parseFloat(p[10+2*i]) || 0;
+          var ap = parseFloat(p[19+2*i]) || 0;
+          var av = parseFloat(p[20+2*i]) || 0;
           if(bp > 0.001) bids.push({ price: bp, vol: bv });
           if(ap > 0.001) asks.push({ price: ap, vol: av });
         }
