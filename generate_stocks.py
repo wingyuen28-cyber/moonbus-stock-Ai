@@ -293,9 +293,44 @@ def fetch_indices():
   return idx[:3]
 
 
+def add_consecutive_days(combined):
+  """連續入榜追蹤（2026-12-30 Moon 批准新增）：
+  用 backtest_log.json 計每隻股連續幾多個交易日入榜。
+  只加欄位 consecutive_days / consecutive_tag，唔改原有掃描邏輯同排序。
+  今日未入 log 之前計，所以連續日數 = 之前連續日數 + 1（今日）。"""
+  try:
+    log_path = "backtest_log.json"
+    log = json.load(open(log_path, encoding="utf-8")) if os.path.exists(log_path) else []
+    today = datetime.now(HK_TZ).strftime("%Y-%m-%d")
+    past = [e for e in log if e.get("date") != today]
+    past.sort(key=lambda e: e.get("date", ""))
+    for x in combined:
+      streak = 1
+      for e in reversed(past):
+        codes = {s.get("code") for s in e.get("stocks", [])}
+        if x["code"] in codes:
+          streak += 1
+        else:
+          break
+      x["consecutive_days"] = streak
+      if streak >= 3:
+        x["consecutive_tag"] = f"連續{streak}日入榜"
+      elif streak == 2:
+        x["consecutive_tag"] = "連續2日入榜"
+      else:
+        x["consecutive_tag"] = "首日入榜"
+  except Exception as e:
+    print(f"consecutive days error: {e}")
+    for x in combined:
+      x.setdefault("consecutive_days", 1)
+      x.setdefault("consecutive_tag", "首日入榜")
+  return combined
+
+
 def main():
   ano = fetch_full_market_anomalies()
   ids = fetch_indices()
+  ano["combined"] = add_consecutive_days(ano["combined"])
 
   # 空數據保護：攞唔到數據唔好覆蓋舊檔
   if len(ano["combined"]) == 0 and os.path.exists("hot_stocks.json"):
