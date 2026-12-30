@@ -365,159 +365,103 @@
   },
   {
     "date": "2026-12-30",
-    "time": "2026-12-30 11:10:49",
+    "time": "2026-12-30 13:46:56",
     "stocks": [
       {
         "code": "06155",
         "name": "曦华科技",
         "dim": 3,
-        "price": 80.15,
-        "change_pct": 106.15,
-        "score": 1068.5
+        "price": 80.5,
+        "change_pct": 107.05,
+        "score": 1077.5
       },
       {
         "code": "06678",
         "name": "芯天下",
         "dim": 3,
-        "price": 76.55,
-        "change_pct": 102.09,
-        "score": 1027.9
-      },
-      {
-        "code": "02650",
-        "name": "挚达科技",
-        "dim": 3,
-        "price": 5.575,
-        "change_pct": 13.08,
-        "score": 147.9
-      },
-      {
-        "code": "02068",
-        "name": "中铝国际",
-        "dim": 3,
-        "price": 1.52,
-        "change_pct": 12.59,
-        "score": 928.05
-      },
-      {
-        "code": "01053",
-        "name": "重庆钢铁股份",
-        "dim": 3,
-        "price": 0.77,
-        "change_pct": 11.59,
-        "score": 177.5
+        "price": 76.75,
+        "change_pct": 102.61,
+        "score": 1033.1
       },
       {
         "code": "01956",
         "name": "中科闻歌",
         "dim": 3,
-        "price": 40.8,
-        "change_pct": 9.09,
-        "score": 112.45
+        "price": 43.8,
+        "change_pct": 17.11,
+        "score": 191.2
       },
       {
-        "code": "02720",
-        "name": "乐欣户外",
+        "code": "02228",
+        "name": "晶泰控股",
         "dim": 3,
-        "price": 16.53,
-        "change_pct": 8.68,
-        "score": 134.15
+        "price": 6.115,
+        "change_pct": 9.49,
+        "score": 112.35
       },
       {
         "code": "01138",
         "name": "中远海能",
         "dim": 3,
-        "price": 17.11,
-        "change_pct": 7.88,
-        "score": 97.5
-      },
-      {
-        "code": "06067",
-        "name": "星源材质",
-        "dim": 3,
-        "price": 4.815,
-        "change_pct": 7.84,
-        "score": 108.0
-      },
-      {
-        "code": "02465",
-        "name": "龙蟠科技",
-        "dim": 3,
-        "price": 6.35,
-        "change_pct": 7.26,
-        "score": 88.75
+        "price": 17.13,
+        "change_pct": 8.01,
+        "score": 93.95
       },
       {
         "code": "01211",
         "name": "比亚迪股份",
-        "dim": 2,
-        "price": 58.45,
-        "change_pct": 4.94,
-        "score": 96.28
+        "dim": 3,
+        "price": 59.5,
+        "change_pct": 6.82,
+        "score": 86.05
       },
       {
         "code": "00291",
         "name": "华润啤酒",
         "dim": 2,
-        "price": 24.4,
-        "change_pct": 4.01,
-        "score": 87.02
+        "price": 24.58,
+        "change_pct": 4.77,
+        "score": 94.14
       },
       {
         "code": "00728",
         "name": "中国电信",
         "dim": 2,
-        "price": 4.735,
-        "change_pct": 3.27,
-        "score": 82.54
-      },
-      {
-        "code": "00570",
-        "name": "中国中药",
-        "dim": 2,
-        "price": 1.24,
-        "change_pct": 5.08,
-        "score": 84.56
-      },
-      {
-        "code": "02343",
-        "name": "太平洋航运",
-        "dim": 2,
-        "price": 3.865,
-        "change_pct": 5.17,
-        "score": 71.74
-      },
-      {
-        "code": "06862",
-        "name": "海底捞",
-        "dim": 2,
-        "price": 11.05,
-        "change_pct": 4.64,
-        "score": 69.88
+        "price": 4.72,
+        "change_pct": 2.94,
+        "score": 75.08
       },
       {
         "code": "02800",
         "name": "盈富基金",
         "dim": 1,
-        "price": 22.96,
-        "change_pct": 1.32,
-        "score": 619.88
+        "price": 22.94,
+        "change_pct": 1.24,
+        "score": 937.31
       },
       {
         "code": "03033",
         "name": "南方恒生科技",
         "dim": 1,
-        "price": 3.474,
-        "change_pct": 0.93,
-        "score": 552.06
+        "price": 3.472,
+        "change_pct": 0.87,
+        "score": 874.53
+      },
+      {
+        "code": "02828",
+        "name": "恒生中国企业",
+        "dim": 1,
+        "price": 79.78,
+        "change_pct": 1.32,
+        "score": 634.69
       },
       {
         "code": "00700",
         "name": "腾讯控股",
         "dim": 1,
-        "price": 355.2,
-        "change_pct": 2.01,
-        "score": 326.41
+        "price": 354.2,
+        "change_pct": 1.72,
+        "score": 451.97
       },
       {
         "code": "09988",
@@ -525,15 +469,31 @@
         "dim": 1,
         "price": 82.1,
         "change_pct": 1.48,
-        "score": 202.69
+        "score": 283.83
       },
       {
         "code": "01810",
         "name": "小米集团-W",
         "dim": 1,
-        "price": 24.36,
-        "change_pct": 1.58,
-        "score": 109.84
+        "price": 24.16,
+        "change_pct": 0.75,
+        "score": 150.86
+      },
+      {
+        "code": "00981",
+        "name": "中芯国际",
+        "dim": 1,
+        "price": 42.62,
+        "change_pct": 1.19,
+        "score": 150.75
+      },
+      {
+        "code": "00883",
+        "name": "中国海洋石油",
+        "dim": 1,
+        "price": 22.46,
+        "change_pct": 1.63,
+        "score": 142.12
       },
       {
         "code": "03690",
@@ -541,39 +501,15 @@
         "dim": 1,
         "price": 70.0,
         "change_pct": 1.74,
-        "score": 96.69
-      },
-      {
-        "code": "00981",
-        "name": "中芯国际",
-        "dim": 1,
-        "price": 42.22,
-        "change_pct": 0.24,
-        "score": 91.96
-      },
-      {
-        "code": "00883",
-        "name": "中国海洋石油",
-        "dim": 1,
-        "price": 22.38,
-        "change_pct": 1.27,
-        "score": 87.47
+        "score": 133.87
       },
       {
         "code": "00939",
         "name": "建设银行",
         "dim": 1,
-        "price": 10.66,
-        "change_pct": 1.43,
-        "score": 87.21
-      },
-      {
-        "code": "01398",
-        "name": "工商银行",
-        "dim": 1,
-        "price": 8.095,
-        "change_pct": 1.06,
-        "score": 76.36
+        "price": 10.61,
+        "change_pct": 0.95,
+        "score": 121.75
       }
     ]
   }
