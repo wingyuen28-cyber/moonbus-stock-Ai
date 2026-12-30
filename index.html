@@ -361,13 +361,21 @@ function renderHotList(){
       else if(dimType === 2) badgeStyle = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
 
       var extraInfo = s.surge_ratio ? ('量增 ' + s.surge_ratio + 'x') : ('量比 ' + (s.vol_ratio||1.0) + 'x');
+      // 連續入榜標籤（2026-12-30 Moon 批准新增，舊數據冇欄位就唔顯示）
+      var consecHtml = '';
+      if (s.consecutive_days && s.consecutive_days >= 2) {
+        var consecStyle = s.consecutive_days >= 3
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+          : 'bg-teal-500/20 text-teal-300 border-teal-500/40';
+        consecHtml = '<span class="text-[9px] px-1.5 py-0.5 rounded border '+consecStyle+'">'+(s.consecutive_tag||('連續'+s.consecutive_days+'日入榜'))+'</span>';
+      }
 
       html += '<div onclick="pick(\''+code+'\')" class="min-w-[145px] card-bg p-2.5 rounded-xl border border-zinc-800 flex flex-col justify-between space-y-1 flex-shrink-0 cursor-pointer hover:border-zinc-700">' +
         '<div class="flex justify-between items-start gap-1">' +
           '<div class="font-bold gold-light text-[12px] truncate max-w-[80px]">'+nameOf(code,s.name)+'</div>' +
           '<span class="text-[9px] px-1.5 py-0.5 rounded border '+badgeStyle+'">'+(s.dim_tag||'異動')+'</span>' +
         '</div>' +
-        '<div class="text-[10px] text-zinc-500">HK.'+code+'</div>' +
+        '<div class="text-[10px] text-zinc-500">HK.'+code+(consecHtml ? ' '+consecHtml : '')+'</div>' +
         '<div class="flex justify-between items-center mt-1">' +
           '<div class="'+tc+' font-bold text-[12px]">'+(up?'+':'')+(s.change_pct||0)+'%</div>' +
           '<div class="text-[9px] text-zinc-400">'+extraInfo+'</div>' +
