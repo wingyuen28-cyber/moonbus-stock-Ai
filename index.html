@@ -142,6 +142,19 @@ function fetchQ(codes){
 // 實測 2026-12-30 15:01：00700 量比0.88、01816 量比0.87
 var volRatioMap = {};
 var volRatioAt = {};
+// 量比解讀（2026-12-30 Moon 要求，方便朋友睇明）：門檻同後端系統一致
+function volRatioLabel(v){
+  if(v === undefined || v === null || isNaN(v)) return '';
+  if(v >= 2.5) return '爆量異動';
+  if(v >= 1.5) return '明顯放量';
+  if(v >= 1.2) return '開始活躍';
+  if(v >= 0.8) return '交投正常';
+  return '縮量冷清';
+}
+function volRatioText(code){
+  var v = volRatioMap[code];
+  return v === undefined ? '--' : v.toFixed(2) + '（' + volRatioLabel(v) + '）';
+}
 function fetchVolRatio(code){
   var now = Date.now();
   if(volRatioAt[code] && now - volRatioAt[code] < 30000) return;
@@ -154,7 +167,7 @@ function fetchVolRatio(code){
         volRatioMap[code] = parseFloat(r.data.f50);
         if(cur === code){
           var el = document.getElementById('ba-ratio');
-          if(el) el.innerText = '量比 ' + volRatioMap[code].toFixed(2);
+          if(el) el.innerText = '量比 ' + volRatioText(code);
         }
       }
     }catch(e){}
@@ -207,7 +220,7 @@ function calcPro(s) {
     sup: Math.min(s.low, vwap * 0.985).toFixed(3), 
     resi: Math.max(s.high, vwap * 1.015).toFixed(3), 
     strat: strat, 
-    comment: `量比 ${volRatioMap[s.code] !== undefined ? volRatioMap[s.code].toFixed(2) : '--'} | 委比 ${totalOrders > 0 ? weibi.toFixed(1) + '%' : '--'} | 8秒成交 $${fmtAmt(deltaAmt)} | ${rating}`
+    comment: `量比 ${volRatioText(s.code)} | 委比 ${totalOrders > 0 ? weibi.toFixed(1) + '%' : '--'} | 8秒成交 $${fmtAmt(deltaAmt)} | ${rating}`
   };
 }
 
@@ -321,8 +334,8 @@ async function refreshData(){
       }
       fetchVolRatio(s2.code);
       document.getElementById('ba-ratio').innerText = s2.ratio===null
-        ? ('量比 ' + (volRatioMap[s2.code] !== undefined ? volRatioMap[s2.code].toFixed(2) : '載入中'))
-        : ('買賣比 ' + s2.ratio.toFixed(2) + ' | 量比 ' + (volRatioMap[s2.code] !== undefined ? volRatioMap[s2.code].toFixed(2) : '--'));
+        ? ('量比 ' + (volRatioMap[s2.code] !== undefined ? volRatioText(s2.code) : '載入中'))
+        : ('買賣比 ' + s2.ratio.toFixed(2) + ' | 量比 ' + volRatioText(s2.code));
       
       var ai = calcPro(s2);
       document.getElementById('ai-score').innerText = ai.total + ' /100';
@@ -586,7 +599,7 @@ if(document.readyState=='loading'){ document.addEventListener('DOMContentLoaded'
 
 <section id="tab2-content" class="hidden space-y-3">
 <div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="flex justify-between"><div><h2 id="s-name" class="font-black text-[18px] gold-light">--</h2><div id="s-code" class="text-xs text-zinc-500">--</div><span id="s-rating-badge" class="text-[10px] bg-zinc-800 px-2 py-1 rounded-full">--</span></div><div class="text-right"><div id="s-price" class="text-[24px] font-black">$--</div><div id="s-change" class="text-sm">--</div><div id="s-amount" class="text-[10px] text-zinc-400">--</div></div></div><div class="h-[160px] mt-3"><canvas id="priceChart"></canvas></div><div class="grid grid-cols-3 gap-2 mt-3 text-[11px]"><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">今開</div><div id="d-open">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">昨收</div><div id="d-prev">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">振幅</div><div id="d-range">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">最高</div><div id="d-high">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">最低</div><div id="d-low">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">成交量</div><div id="d-vol">--</div></div></div></div>
-<div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="font-black gold mb-2">📊 買賣盤口</div><div class="grid grid-cols-2 gap-3 text-[11px]"><div id="bid-list"></div><div id="ask-list"></div></div><div class="mt-2 flex justify-between text-[11px] bg-zinc-900 p-2 rounded"><span id="ba-spread">--</span><span id="ba-ratio">--</span></div></div>
+<div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="font-black gold mb-2">📊 買賣盤口</div><div class="grid grid-cols-2 gap-3 text-[11px]"><div id="bid-list"></div><div id="ask-list"></div></div><div class="mt-2 flex justify-between text-[11px] bg-zinc-900 p-2 rounded"><span id="ba-spread">--</span><span id="ba-ratio">--</span></div><div class="mt-2 text-[10px] text-zinc-500">量比＝今日成交量同過去5日平均比較，1.0係正常，數字越高代表今日越多人買賣、越活躍</div></div>
 <div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="flex justify-between"><span class="gold font-black">🤖 AI診斷</span><span id="ai-score" class="bg-yellow-400 text-black px-2 py-1 rounded text-[11px] font-black">--</span></div><div class="mt-2 space-y-1 text-[12px]"><div class="flex justify-between"><span class="text-zinc-500">壓力</span><span id="ai-resist">--</span></div><div class="flex justify-between"><span class="text-zinc-500">支撐</span><span id="ai-support">--</span></div><div class="flex justify-between"><span class="text-zinc-500">策略</span><span id="ai-strategy">--</span></div><div class="pt-2 border-t border-zinc-700" id="ai-comment">--</div></div></div>
 </section>
 
