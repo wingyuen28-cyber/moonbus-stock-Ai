@@ -323,6 +323,16 @@ async function loadHot(){
   }catch(e){ console.log('loadHot err', e); }
 }
 
+var consecFilterOn = false;
+function toggleConsecFilter(){
+  consecFilterOn = !consecFilterOn;
+  var btn = document.getElementById('consec-filter-btn');
+  if(btn) btn.className = consecFilterOn
+    ? 'text-[10px] bg-emerald-500 text-black px-2 py-1 rounded-full font-black border border-emerald-400'
+    : 'text-[10px] bg-zinc-800 text-zinc-300 px-2 py-1 rounded-full font-bold border border-zinc-700';
+  renderHotList();
+}
+
 function renderHotList(){
   var dim3 = [], dim2 = [], dim1 = [];
 
@@ -344,9 +354,24 @@ function renderHotList(){
     });
   }
 
+  // 1. 數據更新時間
+  var updEl = document.getElementById('hot-update-time');
+  if(updEl) updEl.innerText = '數據更新：' + ((serverHotJson && serverHotJson.update_time) ? serverHotJson.update_time : '--');
+
+  // 2. 連續入榜篩選
+  if(consecFilterOn){
+    var keep = function(s){ return s.consecutive_days && s.consecutive_days >= 2; };
+    dim3 = dim3.filter(keep); dim2 = dim2.filter(keep); dim1 = dim1.filter(keep);
+  }
+
   var totalCount = dim3.length + dim2.length + dim1.length;
   var countEl = document.getElementById('hot-count');
   if(countEl) countEl.innerText = totalCount;
+
+  // 3. 三維度數量徽章
+  var c3 = document.getElementById('dim3-count'); if(c3) c3.innerText = dim3.length + '隻';
+  var c2 = document.getElementById('dim2-count'); if(c2) c2.innerText = dim2.length + '隻';
+  var c1 = document.getElementById('dim1-count'); if(c1) c1.innerText = dim1.length + '隻';
 
   function buildRowHtml(arr, dimType) {
     if (!arr || arr.length === 0) {
@@ -378,7 +403,7 @@ function renderHotList(){
           '<div class="font-bold gold-light text-[12px] truncate max-w-[80px]">'+nameOf(code,s.name)+'</div>' +
           '<span class="text-[9px] px-1.5 py-0.5 rounded border '+badgeStyle+'">'+(s.dim_tag||'異動')+'</span>' +
         '</div>' +
-        '<div class="text-[10px] text-zinc-500">HK.'+code+(consecHtml ? ' '+consecHtml : '')+'</div>' +
+        '<div class="text-[10px] text-zinc-500">HK.'+code+(consecHtml ? ' '+consecHtml : '')+((typeof w !== 'undefined' && w.indexOf(code) >= 0) ? ' <span class="text-[9px] px-1.5 py-0.5 rounded border bg-yellow-500/20 text-yellow-300 border-yellow-500/40">⭐自選異動</span>' : '')+'</div>' +
         '<div class="flex justify-between items-center mt-1">' +
           '<div class="'+tc+' font-bold text-[12px]">'+(up?'+':'')+(s.change_pct||0)+'%</div>' +
           '<div class="text-[9px] text-zinc-400">'+extraInfo+'</div>' +
@@ -428,12 +453,14 @@ if(document.readyState=='loading'){ document.addEventListener('DOMContentLoaded'
 <div class="space-y-3 pt-2 border-t border-zinc-800">
   <div class="flex justify-between items-center">
     <span class="font-black gold text-[14px]">📊 三維度動能異動 <span id="hot-count" class="text-yellow-400 ml-1">--</span></span>
+    <button id="consec-filter-btn" onclick="toggleConsecFilter()" class="text-[10px] bg-zinc-800 text-zinc-300 px-2 py-1 rounded-full font-bold border border-zinc-700">連續2日+</button>
   </div>
+  <div id="hot-update-time" class="text-[10px] text-zinc-500">數據更新：--</div>
 
   <!-- 維度 3: 爆發強勢 -->
   <div class="space-y-1">
     <div class="text-[11px] font-bold text-red-400 flex items-center gap-1">
-      <span>🔴</span> 爆發強勢 (維度 3)
+      <span>🔴</span> 爆發強勢 (維度 3) <span id="dim3-count" class="text-[10px] bg-red-500/20 text-red-300 px-1.5 py-0.5 rounded-full border border-red-500/40">--</span>
     </div>
     <div id="dim3-list" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">載入中...</div>
   </div>
@@ -441,7 +468,7 @@ if(document.readyState=='loading'){ document.addEventListener('DOMContentLoaded'
   <!-- 維度 2: 主力進場 -->
   <div class="space-y-1">
     <div class="text-[11px] font-bold text-amber-300 flex items-center gap-1">
-      <span>🟡</span> 主力進場 (維度 2)
+      <span>🟡</span> 主力進場 (維度 2) <span id="dim2-count" class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded-full border border-amber-500/40">--</span>
     </div>
     <div id="dim2-list" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">載入中...</div>
   </div>
@@ -449,7 +476,7 @@ if(document.readyState=='loading'){ document.addEventListener('DOMContentLoaded'
   <!-- 維度 1: 資金挺進 -->
   <div class="space-y-1">
     <div class="text-[11px] font-bold text-blue-400 flex items-center gap-1">
-      <span>🔵</span> 資金挺進 (維度 1)
+      <span>🔵</span> 資金挺進 (維度 1) <span id="dim1-count" class="text-[10px] bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded-full border border-blue-500/40">--</span>
     </div>
     <div id="dim1-list" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">載入中...</div>
   </div>
