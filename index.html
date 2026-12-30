@@ -222,14 +222,22 @@ function calcPro(s) {
   if (vr !== undefined && vr >= 1.5) dimCount++;
   if (s.amount >= 3e7) dimCount++;
 
+  // 評級同策略精準化（2026-12-30 Moon 要求，朋友要得到貼位資訊）：
+  // 先判特殊形態（放量下跌、縮量上升、放量滯漲、衝高回落），再按分數分級。
+  // 策略講明狀況同風險，唔用「追縱」呢類容易誤導高追嘅字眼。
+  var posRatio = (s.high > s.low) ? (s.price - s.low) / (s.high - s.low) : 0.5;
   var rating, strat;
-  if (s.pct <= -3 && vr !== undefined && vr >= 1.5) { rating = '放量下跌'; strat = '小心避險'; }
-  else if (s.pct >= 10 && vr !== undefined && vr >= 1.5) { rating = '暴升爆量'; strat = '強勢追縱'; }
-  else if (total >= 75) { rating = '強勢異動'; strat = '強勢追縱'; }
-  else if (total >= 60) { rating = '明顯活躍'; strat = '順勢關注'; }
-  else if (total >= 45) { rating = '溫和關注'; strat = '留意承接'; }
-  else if (total >= 30) { rating = '平淡'; strat = '觀望'; }
-  else { rating = (vr !== undefined && vr < 0.8) ? '弱勢縮量' : '弱勢'; strat = '觀望'; }
+  if (s.pct <= -3 && vr !== undefined && vr >= 1.5) { rating = '放量下跌'; strat = '賣壓沉重，小心避險，唔好撈底'; }
+  else if (s.pct >= 10 && vr !== undefined && vr >= 1.5) { rating = '暴升爆量'; strat = '升勢強但已急升，唔好高追，等回調再睇'; }
+  else if (s.pct >= 3 && vr !== undefined && vr < 0.8) { rating = '縮量上升'; strat = '升但成交少，動力不足，留意回落'; }
+  else if (vr !== undefined && vr >= 2 && s.pct > -1 && s.pct < 1) { rating = '放量滯漲'; strat = '成交大但價唔升，小心有人出貨'; }
+  else if (s.pct > 0 && posRatio <= 0.25 && s.high > s.low) { rating = '衝高回落'; strat = '由高位回落，買盤轉弱，觀望'; }
+  else if (total >= 75) { rating = '強勢異動'; strat = '資金明顯流入，順勢留意，唔好一次過重注'; }
+  else if (total >= 60) { rating = '明顯活躍'; strat = '有資金關注，可列入觀察，留意承接'; }
+  else if (total >= 45) { rating = '溫和關注'; strat = '開始有資金留意，未算強勢，等確認'; }
+  else if (total >= 30) { rating = '平淡'; strat = '交投普通，暫無異動，觀望'; }
+  else if (vr !== undefined && vr < 0.8) { rating = '弱勢縮量'; strat = '無資金關注，避開為主'; }
+  else { rating = '弱勢'; strat = '走勢偏弱，等止跌先再睇'; }
 
   var vwap = (s.high + s.low + s.price) / 3;
   return { 
@@ -619,7 +627,7 @@ if(document.readyState=='loading'){ document.addEventListener('DOMContentLoaded'
 <section id="tab2-content" class="hidden space-y-3">
 <div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="flex justify-between"><div><h2 id="s-name" class="font-black text-[18px] gold-light">--</h2><div id="s-code" class="text-xs text-zinc-500">--</div><span id="s-rating-badge" class="text-[10px] bg-zinc-800 px-2 py-1 rounded-full">--</span></div><div class="text-right"><div id="s-price" class="text-[24px] font-black">$--</div><div id="s-change" class="text-sm">--</div><div id="s-amount" class="text-[10px] text-zinc-400">--</div></div></div><div class="h-[160px] mt-3"><canvas id="priceChart"></canvas></div><div class="grid grid-cols-3 gap-2 mt-3 text-[11px]"><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">今開</div><div id="d-open">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">昨收</div><div id="d-prev">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">振幅</div><div id="d-range">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">最高</div><div id="d-high">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">最低</div><div id="d-low">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">成交量</div><div id="d-vol">--</div></div></div></div>
 <div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="font-black gold mb-2">📊 買賣盤口</div><div class="grid grid-cols-2 gap-3 text-[11px]"><div id="bid-list"></div><div id="ask-list"></div></div><div class="mt-2 flex justify-between text-[11px] bg-zinc-900 p-2 rounded"><span id="ba-spread">--</span><span id="ba-ratio">--</span></div><div class="mt-2 text-[10px] text-zinc-500">量比＝今日成交量同過去5日平均比較，1.0係正常，數字越高代表今日越多人買賣、越活躍</div></div>
-<div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="flex justify-between"><span class="gold font-black">🤖 AI診斷</span><span id="ai-score" class="bg-yellow-400 text-black px-2 py-1 rounded text-[11px] font-black">--</span></div><div class="mt-2 space-y-1 text-[12px]"><div class="flex justify-between"><span class="text-zinc-500">壓力</span><span id="ai-resist">--</span></div><div class="flex justify-between"><span class="text-zinc-500">支撐</span><span id="ai-support">--</span></div><div class="flex justify-between"><span class="text-zinc-500">策略</span><span id="ai-strategy">--</span></div><div class="pt-2 border-t border-zinc-700" id="ai-comment">--</div></div></div>
+<div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="flex justify-between"><span class="gold font-black">🤖 AI診斷</span><span id="ai-score" class="bg-yellow-400 text-black px-2 py-1 rounded text-[11px] font-black">--</span></div><div class="mt-2 space-y-1 text-[12px]"><div class="flex justify-between"><span class="text-zinc-500">壓力</span><span id="ai-resist">--</span></div><div class="flex justify-between"><span class="text-zinc-500">支撐</span><span id="ai-support">--</span></div><div class="flex justify-between gap-3"><span class="text-zinc-500 shrink-0">策略</span><span id="ai-strategy" class="text-right">--</span></div><div class="pt-2 border-t border-zinc-700" id="ai-comment">--</div><div class="text-[10px] text-zinc-500">評分只反映今日活躍程度同資金狀況，唔係買賣建議；分數高唔代表要追，分數低唔代表平。</div></div></div>
 </section>
 
 <div class="flex bg-zinc-900 p-1 border border-zinc-800 rounded-xl fixed bottom-4 left-4 right-4 max-w-md mx-auto"><button id="tab1-btn" onclick="switchTab(1)" class="flex-1 py-2.5 text-sm rounded-lg bg-white text-black font-black">自選</button><button id="tab2-btn" onclick="switchTab(2)" class="flex-1 py-2.5 text-sm rounded-lg text-zinc-400">深度分析</button></div>
