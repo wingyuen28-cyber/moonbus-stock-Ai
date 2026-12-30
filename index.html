@@ -278,12 +278,19 @@ async function refreshData(){
       document.getElementById('d-vol').innerText = fmtAmt(s2.vol);
       document.getElementById('d-range').innerText = (((s2.high-s2.low)/s2.prev*100)||0).toFixed(2) + '%';
       
-      var bh = ''; for(var b=0; b<s2.bids.length&&b<5; b++) bh += '<div class="flex justify-between"><span>買 $'+fmtP(s2.bids[b].price)+'</span><span>'+(s2.bids[b].vol>0?fmtAmt(s2.bids[b].vol):'--')+'</span></div>';
-      document.getElementById('bid-list').innerHTML = bh;
-      var ah = ''; for(var a=0; a<s2.asks.length&&a<5; a++) ah += '<div class="flex justify-between"><span>賣 $'+fmtP(s2.asks[a].price)+'</span><span>'+(s2.asks[a].vol>0?fmtAmt(s2.asks[a].vol):'--')+'</span></div>';
-      document.getElementById('ask-list').innerHTML = ah;
-
-      document.getElementById('ba-spread').innerText = '差價 ' + (s2.asks[0]&&s2.bids[0] ? (s2.asks[0].price-s2.bids[0].price).toFixed(3) : '--');
+      // 2026-12-30 實測：騰訊/東財免費源港股只俾現價，買賣五檔價量全部係0/缺席。
+      // 無真盤口時唔好將現價扮買一賣一，誠實顯示無數據。
+      if(s2.ratio === null){
+        document.getElementById('bid-list').innerHTML = '<div class="flex justify-between"><span>買盤</span><span>--</span></div>';
+        document.getElementById('ask-list').innerHTML = '<div class="flex justify-between"><span>賣盤</span><span>--</span></div>';
+        document.getElementById('ba-spread').innerText = '差價 --（免費源無盤口）';
+      } else {
+        var bh = ''; for(var b=0; b<s2.bids.length&&b<5; b++) bh += '<div class="flex justify-between"><span>買 $'+fmtP(s2.bids[b].price)+'</span><span>'+fmtAmt(s2.bids[b].vol)+'</span></div>';
+        document.getElementById('bid-list').innerHTML = bh;
+        var ah = ''; for(var a=0; a<s2.asks.length&&a<5; a++) ah += '<div class="flex justify-between"><span>賣 $'+fmtP(s2.asks[a].price)+'</span><span>'+fmtAmt(s2.asks[a].vol)+'</span></div>';
+        document.getElementById('ask-list').innerHTML = ah;
+        document.getElementById('ba-spread').innerText = '差價 ' + (s2.asks[0]&&s2.bids[0] ? (s2.asks[0].price-s2.bids[0].price).toFixed(3) : '--');
+      }
       document.getElementById('ba-ratio').innerText = '買賣比 ' + (s2.ratio===null ? '--（免費源無掛單量）' : s2.ratio.toFixed(2));
       
       var ai = calcPro(s2);
