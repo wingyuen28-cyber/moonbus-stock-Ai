@@ -576,5 +576,67 @@
         "score": 206.14
       }
     ]
+  },
+  {
+    "date": "2026-12-31",
+    "time": "2026-12-31 09:48:59",
+    "stocks": [
+      {
+        "code": "01728",
+        "name": "正通汽车",
+        "dim": 3,
+        "price": 0.295,
+        "change_pct": 106.29,
+        "score": 1106.05
+      },
+      {
+        "code": "06727",
+        "name": "星环科技",
+        "dim": 3,
+        "price": 20.62,
+        "change_pct": 20.51,
+        "score": 283.8
+      },
+      {
+        "code": "02723",
+        "name": "深演智能",
+        "dim": 3,
+        "price": 11.79,
+        "change_pct": 11.65,
+        "score": 131.6
+      },
+      {
+        "code": "00805",
+        "name": "新吉奥房车",
+        "dim": 3,
+        "price": 9.97,
+        "change_pct": 6.86,
+        "score": 158.05
+      },
+      {
+        "code": "02068",
+        "name": "中铝国际",
+        "dim": 3,
+        "price": 1.655,
+        "change_pct": 6.77,
+        "score": 88.15
+      },
+      {
+        "code": "00807",
+        "name": "上海实业环境",
+        "dim": 3,
+        "price": 1.72,
+        "change_pct": 6.17,
+        "score": 83.5
+      },
+      {
+        "code": "06886",
+        "name": "华泰证券",
+        "dim": 2,
+        "price": 14.37,
+        "change_pct": 1.7,
+        "score": 64.8
+      }
+    ]
   }
 ]
