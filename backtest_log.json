@@ -579,191 +579,183 @@
   },
   {
     "date": "2026-12-31",
-    "time": "2026-12-31 10:28:47",
+    "time": "2026-12-31 10:56:26",
     "stocks": [
       {
         "code": "01728",
         "name": "正通汽车",
         "dim": 3,
-        "price": 0.285,
-        "change_pct": 99.3,
-        "score": 1038.4
+        "price": 0.27,
+        "change_pct": 88.81,
+        "score": 929.8
       },
       {
         "code": "06727",
         "name": "星环科技",
         "dim": 3,
-        "price": 22.2,
-        "change_pct": 29.75,
-        "score": 390.3
+        "price": 23.36,
+        "change_pct": 36.53,
+        "score": 453.0
+      },
+      {
+        "code": "03774",
+        "name": "亮晴控股",
+        "dim": 3,
+        "price": 46.86,
+        "change_pct": 23.45,
+        "score": 242.85
       },
       {
         "code": "01675",
         "name": "亚信科技",
         "dim": 3,
-        "price": 4.015,
-        "change_pct": 15.71,
-        "score": 164.85
+        "price": 4.275,
+        "change_pct": 23.2,
+        "score": 239.95
       },
       {
         "code": "02701",
         "name": "国民技术",
         "dim": 3,
-        "price": 6.985,
-        "change_pct": 14.23,
-        "score": 155.85
+        "price": 7.19,
+        "change_pct": 17.58,
+        "score": 189.6
       },
       {
-        "code": "02723",
-        "name": "深演智能",
+        "code": "06872",
+        "name": "丹诺医药-B",
         "dim": 3,
-        "price": 11.96,
-        "change_pct": 13.26,
-        "score": 146.55
+        "price": 38.04,
+        "change_pct": 13.28,
+        "score": 140.2
       },
       {
-        "code": "06678",
-        "name": "芯天下",
+        "code": "06880",
+        "name": "MOMENTA-W",
         "dim": 3,
-        "price": 90.0,
-        "change_pct": 10.91,
-        "score": 111.8
-      },
-      {
-        "code": "02525",
-        "name": "禾赛-W",
-        "dim": 3,
-        "price": 17.71,
-        "change_pct": 8.98,
-        "score": 94.7
+        "price": 149.3,
+        "change_pct": 11.09,
+        "score": 124.55
       },
       {
         "code": "00807",
         "name": "上海实业环境",
         "dim": 3,
-        "price": 1.765,
-        "change_pct": 8.95,
-        "score": 107.7
+        "price": 1.79,
+        "change_pct": 10.49,
+        "score": 122.15
       },
       {
-        "code": "00901",
-        "name": "华曦达",
+        "code": "06678",
+        "name": "芯天下",
         "dim": 3,
-        "price": 72.65,
-        "change_pct": 8.51,
-        "score": 91.4
+        "price": 89.0,
+        "change_pct": 9.67,
+        "score": 99.75
       },
       {
         "code": "02315",
         "name": "百奥赛图-B",
         "dim": 3,
-        "price": 57.5,
-        "change_pct": 8.39,
-        "score": 92.0
+        "price": 58.05,
+        "change_pct": 9.43,
+        "score": 102.2
+      },
+      {
+        "code": "00805",
+        "name": "新吉奥房车",
+        "dim": 2,
+        "price": 9.71,
+        "change_pct": 4.07,
+        "score": 209.94
       },
       {
         "code": "01313",
         "name": "华润建材科技",
         "dim": 2,
-        "price": 0.945,
-        "change_pct": 3.28,
-        "score": 181.16
-      },
-      {
-        "code": "03928",
-        "name": "中国新零售供应链",
-        "dim": 2,
-        "price": 21.84,
+        "price": 0.94,
         "change_pct": 2.73,
-        "score": 106.06
-      },
-      {
-        "code": "06886",
-        "name": "华泰证券",
-        "dim": 2,
-        "price": 14.35,
-        "change_pct": 1.56,
-        "score": 84.72
+        "score": 154.06
       },
       {
         "code": "03690",
         "name": "美团-W",
         "dim": 1,
-        "price": 70.4,
-        "change_pct": 0.93,
-        "score": 95.97
+        "price": 70.1,
+        "change_pct": 0.5,
+        "score": 111.22
       },
       {
         "code": "01211",
         "name": "比亚迪股份",
         "dim": 1,
-        "price": 59.8,
-        "change_pct": 0.93,
-        "score": 87.55
+        "price": 59.45,
+        "change_pct": 0.34,
+        "score": 100.28
       },
       {
         "code": "01810",
         "name": "小米集团-W",
         "dim": 1,
-        "price": 24.48,
-        "change_pct": 1.49,
-        "score": 79.47
+        "price": 24.46,
+        "change_pct": 1.41,
+        "score": 97.81
       },
       {
         "code": "00981",
         "name": "中芯国际",
         "dim": 1,
-        "price": 42.78,
-        "change_pct": 0.52,
-        "score": 77.11
+        "price": 43.14,
+        "change_pct": 1.36,
+        "score": 97.3
       },
       {
         "code": "02269",
         "name": "药明生物",
         "dim": 1,
-        "price": 54.05,
-        "change_pct": 2.85,
-        "score": 67.83
+        "price": 54.6,
+        "change_pct": 3.9,
+        "score": 84.73
       },
       {
         "code": "02359",
         "name": "药明康德",
         "dim": 1,
-        "price": 207.8,
-        "change_pct": 2.16,
-        "score": 51.73
+        "price": 208.2,
+        "change_pct": 2.36,
+        "score": 58.58
+      },
+      {
+        "code": "00388",
+        "name": "香港交易所",
+        "dim": 1,
+        "price": 359.6,
+        "change_pct": 0.28,
+        "score": 55.53
       },
       {
         "code": "00175",
         "name": "吉利汽车",
         "dim": 1,
-        "price": 14.72,
-        "change_pct": 2.51,
-        "score": 49.98
+        "price": 14.7,
+        "change_pct": 2.37,
+        "score": 56.48
+      },
+      {
+        "code": "06869",
+        "name": "长飞光纤光缆",
+        "dim": 1,
+        "price": 75.3,
+        "change_pct": 0.33,
+        "score": 52.84
       },
       {
         "code": "01548",
         "name": "金斯瑞生物科技",
         "dim": 1,
-        "price": 38.18,
-        "change_pct": 1.7,
-        "score": 45.36
-      },
-      {
-        "code": "09660",
-        "name": "地平线机器人-W",
-        "dim": 1,
-        "price": 3.68,
-        "change_pct": 5.29,
-        "score": 47.42
-      },
-      {
-        "code": "09880",
-        "name": "优必选",
-        "dim": 1,
-        "price": 69.35,
-        "change_pct": 1.17,
-        "score": 43.1
+        "price": 38.74,
+        "change_pct": 3.2,
+        "score": 54.27
       }
     ]
   }
