@@ -579,63 +579,191 @@
   },
   {
     "date": "2026-12-31",
-    "time": "2026-12-31 09:48:59",
+    "time": "2026-12-31 10:28:47",
     "stocks": [
       {
         "code": "01728",
         "name": "正通汽车",
         "dim": 3,
-        "price": 0.295,
-        "change_pct": 106.29,
-        "score": 1106.05
+        "price": 0.285,
+        "change_pct": 99.3,
+        "score": 1038.4
       },
       {
         "code": "06727",
         "name": "星环科技",
         "dim": 3,
-        "price": 20.62,
-        "change_pct": 20.51,
-        "score": 283.8
+        "price": 22.2,
+        "change_pct": 29.75,
+        "score": 390.3
+      },
+      {
+        "code": "01675",
+        "name": "亚信科技",
+        "dim": 3,
+        "price": 4.015,
+        "change_pct": 15.71,
+        "score": 164.85
+      },
+      {
+        "code": "02701",
+        "name": "国民技术",
+        "dim": 3,
+        "price": 6.985,
+        "change_pct": 14.23,
+        "score": 155.85
       },
       {
         "code": "02723",
         "name": "深演智能",
         "dim": 3,
-        "price": 11.79,
-        "change_pct": 11.65,
-        "score": 131.6
+        "price": 11.96,
+        "change_pct": 13.26,
+        "score": 146.55
       },
       {
-        "code": "00805",
-        "name": "新吉奥房车",
+        "code": "06678",
+        "name": "芯天下",
         "dim": 3,
-        "price": 9.97,
-        "change_pct": 6.86,
-        "score": 158.05
+        "price": 90.0,
+        "change_pct": 10.91,
+        "score": 111.8
       },
       {
-        "code": "02068",
-        "name": "中铝国际",
+        "code": "02525",
+        "name": "禾赛-W",
         "dim": 3,
-        "price": 1.655,
-        "change_pct": 6.77,
-        "score": 88.15
+        "price": 17.71,
+        "change_pct": 8.98,
+        "score": 94.7
       },
       {
         "code": "00807",
         "name": "上海实业环境",
         "dim": 3,
-        "price": 1.72,
-        "change_pct": 6.17,
-        "score": 83.5
+        "price": 1.765,
+        "change_pct": 8.95,
+        "score": 107.7
+      },
+      {
+        "code": "00901",
+        "name": "华曦达",
+        "dim": 3,
+        "price": 72.65,
+        "change_pct": 8.51,
+        "score": 91.4
+      },
+      {
+        "code": "02315",
+        "name": "百奥赛图-B",
+        "dim": 3,
+        "price": 57.5,
+        "change_pct": 8.39,
+        "score": 92.0
+      },
+      {
+        "code": "01313",
+        "name": "华润建材科技",
+        "dim": 2,
+        "price": 0.945,
+        "change_pct": 3.28,
+        "score": 181.16
+      },
+      {
+        "code": "03928",
+        "name": "中国新零售供应链",
+        "dim": 2,
+        "price": 21.84,
+        "change_pct": 2.73,
+        "score": 106.06
       },
       {
         "code": "06886",
         "name": "华泰证券",
         "dim": 2,
-        "price": 14.37,
+        "price": 14.35,
+        "change_pct": 1.56,
+        "score": 84.72
+      },
+      {
+        "code": "03690",
+        "name": "美团-W",
+        "dim": 1,
+        "price": 70.4,
+        "change_pct": 0.93,
+        "score": 95.97
+      },
+      {
+        "code": "01211",
+        "name": "比亚迪股份",
+        "dim": 1,
+        "price": 59.8,
+        "change_pct": 0.93,
+        "score": 87.55
+      },
+      {
+        "code": "01810",
+        "name": "小米集团-W",
+        "dim": 1,
+        "price": 24.48,
+        "change_pct": 1.49,
+        "score": 79.47
+      },
+      {
+        "code": "00981",
+        "name": "中芯国际",
+        "dim": 1,
+        "price": 42.78,
+        "change_pct": 0.52,
+        "score": 77.11
+      },
+      {
+        "code": "02269",
+        "name": "药明生物",
+        "dim": 1,
+        "price": 54.05,
+        "change_pct": 2.85,
+        "score": 67.83
+      },
+      {
+        "code": "02359",
+        "name": "药明康德",
+        "dim": 1,
+        "price": 207.8,
+        "change_pct": 2.16,
+        "score": 51.73
+      },
+      {
+        "code": "00175",
+        "name": "吉利汽车",
+        "dim": 1,
+        "price": 14.72,
+        "change_pct": 2.51,
+        "score": 49.98
+      },
+      {
+        "code": "01548",
+        "name": "金斯瑞生物科技",
+        "dim": 1,
+        "price": 38.18,
         "change_pct": 1.7,
-        "score": 64.8
+        "score": 45.36
+      },
+      {
+        "code": "09660",
+        "name": "地平线机器人-W",
+        "dim": 1,
+        "price": 3.68,
+        "change_pct": 5.29,
+        "score": 47.42
+      },
+      {
+        "code": "09880",
+        "name": "优必选",
+        "dim": 1,
+        "price": 69.35,
+        "change_pct": 1.17,
+        "score": 43.1
       }
     ]
   }
