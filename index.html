@@ -394,6 +394,91 @@ function renderIndicesBar(idxs) {
   idxBox.innerHTML = idxHtml;
 }
 
+// 全球市場卡片（2026-12-31 Moon 要求）：三大指數下面 3個一行共2行
+// 第一行：日本日經、韓國KOSPI、BTC；第二行：金、銀、油
+// 數據源：東方財富免費源 JSONP（同量比同一生態），實測 2026-12-31 12:18 HKT：
+//   100.N225 日經225 61060.46 +0.50%、100.KS11 韓國KOSPI 5177.80 -1.16%、
+//   101.GC00Y COMEX金 3586.8 +1.51%、101.SI00Y COMEX銀 42.23 +4.09%、
+//   102.CL00Y NYMEX油 79.31 +3.86%（f2現價、f3升跌%、f18昨收，三者對得上）
+// BTC 用 CoinGecko 公開 API（免費、支援 CORS），實測 51218 美元、24小時 +6.92%
+// 刷新：全球卡片自己有 timer，全日更新，唔受港股交易時段限制；
+// 東財每30秒一次，CoinGecko 有 rate limit，BTC 每60秒一次。
+var GLOBAL_CARDS = [
+  { code: 'N225',  name: '日本日經', unit: '',    dec: 2, usd: false },
+  { code: 'KS11',  name: '韓國KOSPI', unit: '',   dec: 2, usd: false },
+  { code: 'BTC',   name: 'BTC',     unit: 'USD', dec: 0, usd: true },
+  { code: 'GC00Y', name: '金',       unit: 'USD', dec: 1, usd: true },
+  { code: 'SI00Y', name: '銀',       unit: 'USD', dec: 2, usd: true },
+  { code: 'CL00Y', name: '油',       unit: 'USD', dec: 2, usd: true }
+];
+var globalQuoteMap = {};
+function renderGlobalBar(){
+  var box = document.getElementById('global-bar');
+  if(!box) return;
+  var html = '';
+  GLOBAL_CARDS.forEach(function(c){
+    var q = globalQuoteMap[c.code];
+    var priceHtml, pctHtml, tc;
+    if(q && q.price > 0){
+      var up = q.pct >= 0;
+      tc = up ? 'text-emerald-400' : 'text-red-400';
+      priceHtml = (c.usd ? '$' : '') + q.price.toLocaleString(undefined, {minimumFractionDigits:c.dec, maximumFractionDigits:c.dec});
+      pctHtml = (up ? '+' : '') + q.pct.toFixed(2) + '%';
+    } else {
+      tc = 'text-zinc-500';
+      priceHtml = '--';
+      pctHtml = '載入中';
+    }
+    html += '<div class="card-bg p-2 rounded-xl border border-zinc-800 text-center">' +
+      '<div class="text-[11px] text-zinc-400 font-bold">' + c.name + (c.unit ? ' <span class="text-[9px] text-zinc-500">' + c.unit + '</span>' : '') + '</div>' +
+      '<div class="font-black ' + tc + ' text-[13px]">' + priceHtml + '</div>' +
+      '<div class="text-[10px] ' + tc + '">' + pctHtml + '</div>' +
+    '</div>';
+  });
+  box.innerHTML = html;
+}
+function fetchGlobalQuotes(hostIdx){
+  var hosts = ['82.push2.eastmoney.com', 'push2.eastmoney.com'];
+  hostIdx = hostIdx || 0;
+  if(hostIdx >= hosts.length) return;
+  var cb = 'mbGlobalCb' + Date.now();
+  var s = document.createElement('script');
+  var done = false;
+  function cleanup(){ try{ document.body.removeChild(s); }catch(e){} try{ delete window[cb]; }catch(e){ window[cb] = undefined; } }
+  window[cb] = function(data){
+    if(done) return; done = true; cleanup();
+    try{
+      var diff = data && data.data && data.data.diff;
+      if(diff && diff.length){
+        diff.forEach(function(d){
+          var price = parseFloat(d.f2), pct = parseFloat(d.f3);
+          if(d.f12 && price > 0 && !isNaN(pct)) globalQuoteMap[d.f12] = { price: price, pct: pct };
+        });
+        renderGlobalBar();
+        return;
+      }
+    }catch(e){}
+    fetchGlobalQuotes(hostIdx + 1);
+  };
+  s.onerror = function(){ if(done) return; done = true; cleanup(); fetchGlobalQuotes(hostIdx + 1); };
+  s.src = 'https://' + hosts[hostIdx] + '/api/qt/ulist.np/get?fltt=2&invt=2&fields=f2,f3,f12,f14,f18&secids=100.N225,100.KS11,101.GC00Y,101.SI00Y,102.CL00Y&cb=' + cb;
+  document.body.appendChild(s);
+  setTimeout(function(){ if(!done){ done = true; cleanup(); fetchGlobalQuotes(hostIdx + 1); } }, 6000);
+}
+function fetchBtcQuote(){
+  // CoinGecko 公開 API 有 rate limit，60秒先更新一次（見 init timer）
+  fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var b = d && d.bitcoin;
+      if(b && b.usd > 0){
+        globalQuoteMap['BTC'] = { price: b.usd, pct: (typeof b.usd_24h_change === 'number' ? b.usd_24h_change : 0) };
+        renderGlobalBar();
+      }
+    })
+    .catch(function(){ /* 攞唔到就保留舊值/--，唔造假數 */ });
+}
+
 function drawChart(){try{var prices=ticks[cur]||[];if(prices.length<2)return;var cv=document.getElementById('priceChart');if(!cv)return;var ctx=cv.getContext('2d');if(chartObj)chartObj.destroy();var labels=[];for(var i=0;i<prices.length;i++)labels.push(''+i);var s=detail[cur];var up=s&&s.pct>=0;var col=up?'#10b981':'#ef4444';var bg=up?'rgba(16,185,129,0.25)':'rgba(239,68,68,0.25)';var ds={data:prices,borderColor:col,backgroundColor:bg,borderWidth:2,fill:true,tension:0.35,pointRadius:0};var cfg={type:'line',data:{labels:labels,datasets:[ds]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{position:'right',grid:{color:'#222'},ticks:{color:'#888',font:{size:10}}}}}};chartObj=new Chart(ctx,cfg);}catch(e){console.log('chart err',e)}}
 function pick(c){cur=norm(c);switchTab(2);refreshData()}
 // 返回鍵行為（2026-12-30 Moon 要求）：深度分析按返回一下返自選版面；
@@ -574,6 +659,12 @@ function init(){
   refreshData();
   setInterval(function(){ if(inTradingHours()) refreshData(); }, 8000);
   setInterval(function(){ if(inTradingHours()) loadHot(); }, 60000);
+  // 全球市場卡片：載入即刻攞一次，之後全日定時更新，唔受港股時段限制
+  renderGlobalBar();
+  fetchGlobalQuotes();
+  fetchBtcQuote();
+  setInterval(fetchGlobalQuotes, 30000);
+  setInterval(fetchBtcQuote, 60000);
 }
 
 if(document.readyState=='loading'){ document.addEventListener('DOMContentLoaded', init); } else { init(); }
@@ -584,6 +675,9 @@ if(document.readyState=='loading'){ document.addEventListener('DOMContentLoaded'
 
 <!-- 三大指數區塊 -->
 <div id="indices-bar" class="grid grid-cols-3 gap-2"></div>
+
+<!-- 全球市場區塊（2026-12-31 Moon 要求）：日本、韓國、BTC / 金、銀、油，3個一行共2行 -->
+<div id="global-bar" class="grid grid-cols-3 gap-2"></div>
 
 <section id="tab1-wrap" class="space-y-3">
 <div class="flex justify-between"><span class="font-black gold">⭐ 自選 <span id="watchlist-count">--</span></span><span class="flex gap-2"><span id="last-update" class="text-[10px] text-zinc-500"></span><button onclick="localStorage.setItem('mb_watch_v33',JSON.stringify(DEFAULT_WATCH));location.reload();" class="text-[10px] bg-yellow-400 text-black px-2 py-1 rounded-full font-black">重設</button></span></div>
