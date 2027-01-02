@@ -221,6 +221,7 @@ function fetchVolRatio(code){
         if(cur === code){
           var el = document.getElementById('ba-ratio');
           if(el) el.innerText = '量比 ' + volRatioText(code) + ' | 委比 ' + weiBiText(code);
+          renderRsiPanel(code);
         }
       }
     }catch(e){}
@@ -230,6 +231,153 @@ function fetchVolRatio(code){
   s.onerror = function(){ delete window[cb]; if(s.parentNode) s.parentNode.removeChild(s); };
   s.src = 'https://push2.eastmoney.com/api/qt/stock/get?secid=116.' + code + '&fltt=2&invt=2&fields=f50,f57,f191,f192&cb=' + cb;
   document.body.appendChild(s);
+}
+
+
+// RSI買賣參考分（2027-01-02 Moon 要求）：RSI唔入AI評分（避免同動量重複計），
+// 獨立面板顯示買入參考分同賣出參考分（各0-100），標明參考分數，唔係買賣建議。
+// 數據：東方財富 push2his 日線K線（前復權），實測2027-01-02：
+// 00700最後收市350.6（2026-12-31）RSI(14)約47.3、01816收市3.57 RSI約66.8、恒指100.HSI收市22773.48。
+// 攞唔到就顯示 --，唔造假。日線數據，同一隻股同一session快取。
+var klineCache = {};
+var klinePending = {};
+function klineBeg(){
+  var d = new Date(Date.now() - 220*24*3600*1000);
+  var m = ('0'+(d.getMonth()+1)).slice(-2), dd = ('0'+d.getDate()).slice(-2);
+  return '' + d.getFullYear() + m + dd;
+}
+function fetchKline(secid, key, retry){
+  if(klineCache[key] || klinePending[key]) return;
+  klinePending[key] = true;
+  var cb = 'mbk_' + key.replace(/[^A-Za-z0-9]/g,'') + '_' + Date.now();
+  var scr = document.createElement('script');
+  var done = false;
+  function finish(ok){
+    if(done) return; done = true;
+    delete window[cb];
+    if(scr.parentNode) scr.parentNode.removeChild(scr);
+    delete klinePending[key];
+    if(!ok && !retry){ fetchKline(secid, key, true); return; }
+    if(cur) renderRsiPanel(cur);
+  }
+  window[cb] = function(r){
+    try{
+      var kl = (r && r.data && r.data.klines) || [];
+      var closes = [];
+      kl.forEach(function(line){
+        var parts = String(line).split(',');
+        var c = parseFloat(parts[1]);
+        if(c > 0) closes.push(c);
+      });
+      if(closes.length >= 55) klineCache[key] = closes;
+      finish(closes.length >= 55);
+    }catch(e){ finish(false); }
+  };
+  scr.onerror = function(){ finish(false); };
+  scr.src = 'https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=' + secid +
+    '&fields1=f1&fields2=f51,f53&klt=101&fqt=1&beg=' + klineBeg() + '&end=20500101&cb=' + cb;
+  document.body.appendChild(scr);
+  setTimeout(function(){ finish(false); }, 8000);
+}
+function calcRSI(closes, period){
+  period = period || 14;
+  if(!closes || closes.length <= period) return null;
+  var gain = 0, loss = 0, i, d;
+  for(i = 1; i <= period; i++){
+    d = closes[i] - closes[i-1];
+    if(d > 0) gain += d; else loss -= d;
+  }
+  gain /= period; loss /= period;
+  for(i = period + 1; i < closes.length; i++){
+    d = closes[i] - closes[i-1];
+    gain = (gain * (period - 1) + Math.max(d, 0)) / period;
+    loss = (loss * (period - 1) + Math.max(-d, 0)) / period;
+  }
+  if(loss === 0) return 100;
+  return 100 - 100 / (1 + gain / loss);
+}
+function avgLast(closes, n){
+  if(!closes || closes.length < n) return null;
+  var sum = 0;
+  for(var i = closes.length - n; i < closes.length; i++) sum += closes[i];
+  return sum / n;
+}
+function clampRef(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+function renderRsiPanel(code){
+  var box = document.getElementById('rsi-panel-body');
+  if(!box || !code) return;
+  fetchKline('116.' + code, code, false);
+  fetchKline('100.HSI', 'HSI', false);
+  var closes = klineCache[code];
+  if(!closes){
+    box.innerHTML = '<div class="text-zinc-400">RSI 日線數據載入中…攞唔到會顯示 --</div>';
+    return;
+  }
+  var rsi = calcRSI(closes, 14);
+  var ma20 = avgLast(closes, 20), ma50 = avgLast(closes, 50);
+  var lastClose = closes[closes.length - 1];
+  var price = (detail[code] && detail[code].price > 0) ? detail[code].price : lastClose;
+  var pct = (detail[code] && detail[code].pct !== undefined) ? detail[code].pct : 0;
+  if(rsi === null || ma20 === null || ma50 === null){
+    box.innerHTML = '<div class="text-zinc-400">RSI --（日線數據不足）</div>';
+    return;
+  }
+  // 1) RSI 40分：RSI<=30買入參考高、RSI>=70賣出參考高（Moon簡單規則），中間線性
+  var buyRsi = clampRef((70 - rsi) / 40, 0, 1) * 40;
+  var sellRsi = clampRef((rsi - 30) / 40, 0, 1) * 40;
+  // 2) 趨勢 25分：價企20日/50日線之上、20日線高過50日線，趨勢向上
+  var buyTrend = (price > ma20 ? 10 : 0) + (price > ma50 ? 10 : 0) + (ma20 > ma50 ? 5 : 0);
+  var sellTrend = 25 - buyTrend;
+  // 3) 量比+委比確認 20分：放量升/委比正確認買方，放量跌/委比負確認賣方；未攞到俾中性5分
+  var vr = volRatioMap[code], wb = weiBiMap[code];
+  var buyConfirm, sellConfirm, confirmNote;
+  if(vr === undefined && wb === undefined){
+    buyConfirm = 10; sellConfirm = 10; confirmNote = '量比/委比未攞到，俾中性分';
+  } else {
+    var buyVol = 5, sellVol = 5;
+    if(vr !== undefined && vr >= 1.2 && pct > 0){ buyVol = 10; sellVol = 0; }
+    else if(vr !== undefined && vr >= 1.2 && pct < 0){ buyVol = 0; sellVol = 10; }
+    var buyWb = (wb === undefined) ? 5 : clampRef(wb / 50, 0, 1) * 10;
+    var sellWb = (wb === undefined) ? 5 : clampRef(-wb / 50, 0, 1) * 10;
+    buyConfirm = buyVol + buyWb; sellConfirm = sellVol + sellWb;
+    confirmNote = '量比 ' + volRatioText(code) + '、委比 ' + weiBiText(code);
+  }
+  // 4) 相對強弱 15分：近20個交易日升跌同恒指比較，跑贏加買入參考
+  var buyRs = 7.5, rsNote = '恒指數據未攞到，俾中性分';
+  var hsi = klineCache['HSI'];
+  if(hsi && closes.length > 20 && hsi.length > 20){
+    var stockRet = (lastClose / closes[closes.length - 21] - 1) * 100;
+    var hsiRet = (hsi[hsi.length - 1] / hsi[hsi.length - 21] - 1) * 100;
+    var rel = stockRet - hsiRet;
+    buyRs = clampRef(7.5 + rel * 0.75, 0, 15);
+    rsNote = '近20交易日 ' + (stockRet >= 0 ? '+' : '') + stockRet.toFixed(1) + '%，恒指 ' +
+      (hsiRet >= 0 ? '+' : '') + hsiRet.toFixed(1) + '%';
+  }
+  var sellRs = 15 - buyRs;
+  var buyScore = Math.round(clampRef(buyRsi + buyTrend + buyConfirm + buyRs, 0, 100));
+  var sellScore = Math.round(clampRef(sellRsi + sellTrend + sellConfirm + sellRs, 0, 100));
+  var rsiNote;
+  if(rsi >= 70) rsiNote = 'RSI 70或以上：偏熱，唔好追買，留意賣出參考；但強勢股可以長期高企，唔係一到70就必跌';
+  else if(rsi <= 30) rsiNote = 'RSI 30或以下：接近超賣，可留意買入參考；但下跌趨勢可以再跌，要等量比/委比確認有人接';
+  else if(rsi >= 55) rsiNote = 'RSI 55-70：偏強未算過熱，睇趨勢同確認分';
+  else if(rsi <= 45) rsiNote = 'RSI 30-45：偏弱未算超賣，睇趨勢同確認分';
+  else rsiNote = 'RSI 45-55：中性區，兩邊參考分主要睇趨勢同確認';
+  var trendNote = '價 $' + fmtP(price) + '，20日線 $' + fmtP(ma20) + '，50日線 $' + fmtP(ma50) +
+    '（' + (buyTrend >= 20 ? '趨勢向上' : buyTrend <= 5 ? '趨勢向下' : '趨勢中性/上落') + '）';
+  box.innerHTML =
+    '<div class="flex justify-between items-center"><span>RSI(14) 日線</span>' +
+    '<span class="font-black text-[18px]">' + rsi.toFixed(1) + '</span></div>' +
+    '<div class="grid grid-cols-2 gap-2 mt-2 text-center">' +
+    '<div class="bg-zinc-900 p-2 rounded border border-emerald-800"><div class="text-[11px] text-zinc-400">買入參考分</div>' +
+    '<div class="font-black text-[22px] text-emerald-400">' + buyScore + '<span class="text-[11px] text-zinc-500"> /100</span></div></div>' +
+    '<div class="bg-zinc-900 p-2 rounded border border-red-800"><div class="text-[11px] text-zinc-400">賣出參考分</div>' +
+    '<div class="font-black text-[22px] text-red-400">' + sellScore + '<span class="text-[11px] text-zinc-500"> /100</span></div></div></div>' +
+    '<div class="mt-2 space-y-1 text-[11px] text-zinc-300">' +
+    '<div>分數組成（買入/賣出）：RSI ' + Math.round(buyRsi) + '/' + Math.round(sellRsi) + '（滿分40）・趨勢 ' +
+      buyTrend + '/' + sellTrend + '（25）・量比委比確認 ' + Math.round(buyConfirm) + '/' + Math.round(sellConfirm) +
+      '（20）・相對恒指 ' + Math.round(buyRs) + '/' + Math.round(sellRs) + '（15）</div>' +
+    '<div>' + rsiNote + '</div><div>' + trendNote + '</div>' +
+    '<div>確認：' + confirmNote + '</div><div>相對強弱：' + rsNote + '</div></div>';
 }
 
 function calcPro(s) {
@@ -427,6 +575,7 @@ async function refreshData(){
       document.getElementById('ai-support').innerText = '$' + ai.sup;
       document.getElementById('ai-strategy').innerText = ai.strat;
       document.getElementById('ai-comment').innerText = ai.comment;
+      renderRsiPanel(s2.code);
       drawChart();
     }
   } catch(e) { console.log(e); }
@@ -778,6 +927,7 @@ if(document.readyState=='loading'){ document.addEventListener('DOMContentLoaded'
 <div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="flex justify-between"><div><h2 id="s-name" class="font-black text-[18px] gold-light">--</h2><div id="s-code" class="text-xs text-zinc-500">--</div><span id="s-rating-badge" class="text-[10px] bg-zinc-800 px-2 py-1 rounded-full">--</span></div><div class="text-right"><div id="s-price" class="text-[28px] leading-tight whitespace-nowrap font-black">$--</div><div id="s-change" class="text-sm whitespace-nowrap">--</div><div id="s-amount" class="text-[10px] text-zinc-400">--</div></div></div><div class="h-[160px] mt-3"><canvas id="priceChart"></canvas></div><div class="grid grid-cols-3 gap-2 mt-3 text-[11px]"><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">今開</div><div id="d-open">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">昨收</div><div id="d-prev">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">振幅</div><div id="d-range">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">最高</div><div id="d-high">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">最低</div><div id="d-low">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">成交量</div><div id="d-vol">--</div></div></div></div>
 <div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="font-black gold mb-2">📊 買賣盤口</div><div class="grid grid-cols-2 gap-3 text-[11px]"><div id="bid-list"></div><div id="ask-list"></div></div><div class="mt-2 flex justify-between text-[11px] bg-zinc-900 p-2 rounded"><span id="ba-spread">--</span><span id="ba-ratio">--</span></div><div class="mt-2 text-[10px] text-zinc-500">量比＝今日成交量同過去5日平均比較，1.0係正常，數字越高代表今日越多人買賣、越活躍<br>委比＝排隊買同排隊賣嘅力量對比，正數代表買盤排隊較多、負數代表賣盤排隊較多；只係一刻嘅排隊狀況，唔代表之後升跌</div></div>
 <div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="flex justify-between"><span class="gold font-black">🤖 AI診斷</span><span id="ai-score" class="bg-yellow-400 text-black px-2 py-1 rounded text-[11px] font-black">--</span></div><div class="mt-2 space-y-1 text-[12px]"><div class="flex justify-between"><span class="text-zinc-500">壓力</span><span id="ai-resist">--</span></div><div class="flex justify-between"><span class="text-zinc-500">支撐</span><span id="ai-support">--</span></div><div class="flex justify-between gap-3"><span class="text-zinc-500 shrink-0">策略</span><span id="ai-strategy" class="text-right">--</span></div><div class="pt-2 border-t border-zinc-700" id="ai-comment">--</div><div class="text-[10px] text-zinc-500">評分只反映今日活躍程度同資金狀況，唔係買賣建議；分數高唔代表要追，分數低唔代表平。</div></div></div>
+<div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="flex justify-between items-center"><span class="gold font-black">📈 RSI 買賣參考</span><span class="text-[10px] bg-zinc-800 px-2 py-1 rounded-full">參考分數，唔係買賣建議</span></div><div class="mt-2 text-[12px]" id="rsi-panel-body"><div class="text-zinc-400">RSI 日線數據載入中…</div></div><div class="mt-2 text-[10px] text-zinc-500">買入/賣出參考分只係將 RSI、趨勢、量比、委比同相對恒指強弱量化俾你參考，唔係建議你買入或者賣出；RSI 唔入 AI 評分，避免同動量重複計。</div></div>
 </section>
 
 <div class="flex bg-zinc-900 p-1 border border-zinc-800 rounded-xl fixed bottom-4 left-4 right-4 max-w-md mx-auto"><button id="tab1-btn" onclick="switchTab(1)" class="flex-1 py-2.5 text-sm rounded-lg bg-white text-black font-black">自選</button><button id="tab2-btn" onclick="switchTab(2)" class="flex-1 py-2.5 text-sm rounded-lg text-zinc-400">深度分析</button></div>
