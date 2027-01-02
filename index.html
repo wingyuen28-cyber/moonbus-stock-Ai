@@ -176,6 +176,22 @@ function fetchQ(codes){
 // 實測 2026-12-30 15:01：00700 量比0.88、01816 量比0.87
 var volRatioMap = {};
 var volRatioAt = {};
+// 委比（2027-01-02 Moon 要求查證後加入）：東方財富免費源 f191=委比(%)、f192=委差(股)
+// 實測 2027-01-02（2026-12-31收市數據）：00700 -56.39%、01816 -22.99%、00005 +12.49%，
+// 8隻港股數值各異、f191與f192正負號全部一致，唔係佔位假數；買賣五檔價量免費源仍然冇。
+var weiBiMap = {};
+function weiBiLabel(v){
+  if(v === undefined || v === null || isNaN(v)) return '';
+  if(v >= 50) return '買盤好強';
+  if(v >= 20) return '買盤偏強';
+  if(v > -20) return '買賣大致平衡';
+  if(v > -50) return '賣盤偏強';
+  return '賣盤好強';
+}
+function weiBiText(code){
+  var v = weiBiMap[code];
+  return v === undefined ? '--' : (v > 0 ? '+' : '') + v.toFixed(1) + '%（' + weiBiLabel(v) + '）';
+}
 // 量比解讀（2026-12-30 Moon 要求，方便朋友睇明）：門檻同後端系統一致
 function volRatioLabel(v){
   if(v === undefined || v === null || isNaN(v)) return '';
@@ -197,11 +213,14 @@ function fetchVolRatio(code){
   var s = document.createElement('script');
   window[cb] = function(r){
     try{
-      if(r && r.data && r.data.f50 !== undefined && r.data.f50 !== null){
-        volRatioMap[code] = parseFloat(r.data.f50);
+      if(r && r.data){
+        if(r.data.f50 !== undefined && r.data.f50 !== null) volRatioMap[code] = parseFloat(r.data.f50);
+        // 委比只接受合理範圍(-100至100)同委差正負號一致先顯示，唔啱就當無數據
+        var wb = parseFloat(r.data.f191), wc = parseFloat(r.data.f192);
+        if(!isNaN(wb) && wb >= -100 && wb <= 100 && (isNaN(wc) || wc === 0 || (wc > 0) === (wb > 0))) weiBiMap[code] = wb;
         if(cur === code){
           var el = document.getElementById('ba-ratio');
-          if(el) el.innerText = '量比 ' + volRatioText(code);
+          if(el) el.innerText = '量比 ' + volRatioText(code) + ' | 委比 ' + weiBiText(code);
         }
       }
     }catch(e){}
@@ -209,7 +228,7 @@ function fetchVolRatio(code){
     if(s.parentNode) s.parentNode.removeChild(s);
   };
   s.onerror = function(){ delete window[cb]; if(s.parentNode) s.parentNode.removeChild(s); };
-  s.src = 'https://push2.eastmoney.com/api/qt/stock/get?secid=116.' + code + '&fltt=2&invt=2&fields=f50,f57&cb=' + cb;
+  s.src = 'https://push2.eastmoney.com/api/qt/stock/get?secid=116.' + code + '&fltt=2&invt=2&fields=f50,f57,f191,f192&cb=' + cb;
   document.body.appendChild(s);
 }
 
@@ -280,7 +299,7 @@ function calcPro(s) {
     sup: Math.min(s.low, vwap * 0.985).toFixed(3), 
     resi: Math.max(s.high, vwap * 1.015).toFixed(3), 
     strat: strat, 
-    comment: `量比 ${volRatioText(s.code)} | 委比 ${totalOrders > 0 ? weibi.toFixed(1) + '%' : '--'} | 8秒成交 $${fmtAmt(deltaAmt)} | ${rating}\n評分組成：動能${Math.round(momentumScore)}/30 量比${Math.round(volScore)}/25 資金${Math.round(capitalScore)}/20 位置${Math.round(posScore)}/15 速度${Math.round(speedScore)}/10`
+    comment: `量比 ${volRatioText(s.code)} | 委比 ${weiBiMap[s.code] !== undefined ? weiBiText(s.code) : (totalOrders > 0 ? weibi.toFixed(1) + '%' : '--')} | 8秒成交 $${fmtAmt(deltaAmt)} | ${rating}\n評分組成：動能${Math.round(momentumScore)}/30 量比${Math.round(volScore)}/25 資金${Math.round(capitalScore)}/20 位置${Math.round(posScore)}/15 速度${Math.round(speedScore)}/10`
   };
 }
 
@@ -398,8 +417,8 @@ async function refreshData(){
       }
       fetchVolRatio(s2.code);
       document.getElementById('ba-ratio').innerText = s2.ratio===null
-        ? ('量比 ' + (volRatioMap[s2.code] !== undefined ? volRatioText(s2.code) : '載入中'))
-        : ('買賣比 ' + s2.ratio.toFixed(2) + ' | 量比 ' + volRatioText(s2.code));
+        ? ('量比 ' + (volRatioMap[s2.code] !== undefined ? volRatioText(s2.code) : '載入中') + ' | 委比 ' + weiBiText(s2.code))
+        : ('買賣比 ' + s2.ratio.toFixed(2) + ' | 量比 ' + volRatioText(s2.code) + ' | 委比 ' + weiBiText(s2.code));
       
       var ai = calcPro(s2);
       document.getElementById('ai-score').innerText = ai.total + ' /100';
@@ -757,7 +776,7 @@ if(document.readyState=='loading'){ document.addEventListener('DOMContentLoaded'
 
 <section id="tab2-content" class="hidden space-y-3">
 <div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="flex justify-between"><div><h2 id="s-name" class="font-black text-[18px] gold-light">--</h2><div id="s-code" class="text-xs text-zinc-500">--</div><span id="s-rating-badge" class="text-[10px] bg-zinc-800 px-2 py-1 rounded-full">--</span></div><div class="text-right"><div id="s-price" class="text-[28px] leading-tight whitespace-nowrap font-black">$--</div><div id="s-change" class="text-sm whitespace-nowrap">--</div><div id="s-amount" class="text-[10px] text-zinc-400">--</div></div></div><div class="h-[160px] mt-3"><canvas id="priceChart"></canvas></div><div class="grid grid-cols-3 gap-2 mt-3 text-[11px]"><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">今開</div><div id="d-open">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">昨收</div><div id="d-prev">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">振幅</div><div id="d-range">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">最高</div><div id="d-high">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">最低</div><div id="d-low">--</div></div><div class="bg-zinc-900 p-2 rounded border border-zinc-800"><div class="text-zinc-500">成交量</div><div id="d-vol">--</div></div></div></div>
-<div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="font-black gold mb-2">📊 買賣盤口</div><div class="grid grid-cols-2 gap-3 text-[11px]"><div id="bid-list"></div><div id="ask-list"></div></div><div class="mt-2 flex justify-between text-[11px] bg-zinc-900 p-2 rounded"><span id="ba-spread">--</span><span id="ba-ratio">--</span></div><div class="mt-2 text-[10px] text-zinc-500">量比＝今日成交量同過去5日平均比較，1.0係正常，數字越高代表今日越多人買賣、越活躍</div></div>
+<div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="font-black gold mb-2">📊 買賣盤口</div><div class="grid grid-cols-2 gap-3 text-[11px]"><div id="bid-list"></div><div id="ask-list"></div></div><div class="mt-2 flex justify-between text-[11px] bg-zinc-900 p-2 rounded"><span id="ba-spread">--</span><span id="ba-ratio">--</span></div><div class="mt-2 text-[10px] text-zinc-500">量比＝今日成交量同過去5日平均比較，1.0係正常，數字越高代表今日越多人買賣、越活躍<br>委比＝排隊買同排隊賣嘅力量對比，正數代表買盤排隊較多、負數代表賣盤排隊較多；只係一刻嘅排隊狀況，唔代表之後升跌</div></div>
 <div class="card-bg p-4 rounded-xl border border-zinc-800"><div class="flex justify-between"><span class="gold font-black">🤖 AI診斷</span><span id="ai-score" class="bg-yellow-400 text-black px-2 py-1 rounded text-[11px] font-black">--</span></div><div class="mt-2 space-y-1 text-[12px]"><div class="flex justify-between"><span class="text-zinc-500">壓力</span><span id="ai-resist">--</span></div><div class="flex justify-between"><span class="text-zinc-500">支撐</span><span id="ai-support">--</span></div><div class="flex justify-between gap-3"><span class="text-zinc-500 shrink-0">策略</span><span id="ai-strategy" class="text-right">--</span></div><div class="pt-2 border-t border-zinc-700" id="ai-comment">--</div><div class="text-[10px] text-zinc-500">評分只反映今日活躍程度同資金狀況，唔係買賣建議；分數高唔代表要追，分數低唔代表平。</div></div></div>
 </section>
 
