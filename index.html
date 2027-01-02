@@ -658,7 +658,7 @@ function renderHotList(){
         var consecStyle = s.consecutive_days >= 3
           ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
           : 'bg-teal-500/20 text-teal-300 border-teal-500/40';
-        consecHtml = '<span class="text-[9px] px-1.5 py-0.5 rounded border '+consecStyle+'">'+(s.consecutive_tag||('連續'+s.consecutive_days+'日入榜'))+'</span>';
+        consecHtml = '<span class="text-[9px] px-1.5 py-0.5 rounded border '+consecStyle+'">'+((s.consecutive_tag||'').replace(/連續(\d+)日入榜/,'連續$1交易日入榜')||('連續'+s.consecutive_days+'交易日入榜'))+'</span>';
       }
 
       html += '<div onclick="pick(\''+code+'\')" class="min-w-[145px] card-bg p-2.5 rounded-xl border border-zinc-800 flex flex-col justify-between space-y-1 flex-shrink-0 cursor-pointer hover:border-zinc-700">' +
@@ -725,7 +725,7 @@ if(document.readyState=='loading'){ document.addEventListener('DOMContentLoaded'
 <div class="space-y-3 pt-2 border-t border-zinc-800">
   <div class="flex justify-between items-center">
     <span class="font-black gold text-[14px]">📊 三維度動能異動 <span id="hot-count" class="text-yellow-400 ml-1">--</span></span>
-    <button id="consec-filter-btn" onclick="toggleConsecFilter()" class="text-[10px] bg-zinc-800 text-zinc-300 px-2 py-1 rounded-full font-bold border border-zinc-700">連續2日+</button>
+    <button id="consec-filter-btn" onclick="toggleConsecFilter()" class="text-[10px] bg-zinc-800 text-zinc-300 px-2 py-1 rounded-full font-bold border border-zinc-700">連續2交易日+</button>
   </div>
   <div id="hot-update-time" class="text-[10px] text-zinc-500">數據更新：--</div>
 
