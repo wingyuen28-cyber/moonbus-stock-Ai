@@ -26,6 +26,21 @@ var serverHotJson = null;
 function norm(c){return String(c).replace(/\D/g,'').padStart(5,'0')}
 function fmtP(v){if(v==null||isNaN(v))return'--';return Number(v).toFixed(Number(v)>=10?2:3)}
 function fmtAmt(v){if(v==null||isNaN(v))return'--';v=Number(v);if(v===0)return'0';if(v>=1e8)return(v/1e8).toFixed(2)+'億';if(v>=1e4)return(v/1e4).toFixed(1)+'萬';return Math.round(v)+''}
+// 升跌實際數字（2027-01-02 Moon 要求）：百分比旁邊加實際升跌額。
+// 只用真欄位計：現價減昨收，兩個都係真數先計；冇昨收就顯示 --，唔造假。
+// 小數位跟現價格式：$10或以上2位、$10以下3位；指數/全球卡可傳 dec 指定。
+function fmtChgAmt(price,prev,dec){
+  price=Number(price); prev=Number(prev);
+  if(!isFinite(price)||!isFinite(prev)||price<=0||prev<=0) return '--';
+  var d=(dec!=null)?dec:(price>=10?2:3);
+  var chg=price-prev;
+  return (chg>0?'+':'')+chg.toFixed(d);
+}
+function fmtPctAmt(pct,price,prev,dec){
+  pct=Number(pct);
+  var pctTxt=isFinite(pct)?((pct>0?'+':'')+pct.toFixed(2)+'%'):'--%';
+  return pctTxt+' ('+fmtChgAmt(price,prev,dec)+')';
+}
 // 簡轉繁（2026-12-30 Moon 要求：只顯示繁體中文及英文，唔要簡體字）
 var S2T={"领":"領","润":"潤","华":"華","泽":"澤","庆":"慶","钢":"鋼","铝":"鋁","国":"國","际":"際","亚":"亞","长":"長","风":"風","药":"藥","业":"業","达":"達","团":"團","设":"設","点":"點","峰":"峰","车":"車","两":"兩","电":"電","铁":"鐵","实":"實","环":"環","腾":"騰","讯":"訊","谱":"譜","飞":"飛","纤":"纖","缆":"纜","险":"險","银":"銀","证":"證","产":"產","广":"廣","东":"東","开":"開","发":"發","门":"門","问":"問","间":"間","关":"關","联":"聯","总":"總","经":"經","济":"濟","贸":"貿","资":"資","产":"產","权":"權","务":"務","员":"員","会":"會","议":"議","论":"論","计":"計","划":"劃","设":"設","备":"備","产":"產","销":"銷","购":"購","买":"買","卖":"賣","价":"價","值":"值","额":"額","数":"數","据":"據","网":"網","络":"絡","软":"軟","硬":"硬","盘":"盤","机":"機","器":"器","厂":"廠","矿":"礦","煤":"煤","油":"油","气":"氣","电":"電","力":"力","水":"水","港":"港","湾":"灣","桥":"橋","路":"路","运":"運","输":"輸","航":"航","空":"空","海":"海","陆":"陸","铁":"鐵","车":"車","船":"船","飞":"飛","机":"機","场":"場","站":"站","线":"線","号":"號","码":"碼","类":"類","别":"別","级":"級","别":"別","区":"區","域":"域","内":"內","外":"外","边":"邊","远":"遠","近":"近","进":"進","出":"出","入":"入","过":"過","还":"還","这":"這","里":"裡","个":"個","们":"們","为":"為","与":"與","对":"對","应":"應","当":"當","时":"時","间":"間","现":"現","实":"實","际":"際","点":"點","线":"線","面":"面","体":"體","积":"積","量":"量","质":"質","优":"優","势":"勢","强":"強","弱":"弱","高":"高","低":"低","大":"大","小":"小","多":"多","少":"少","新":"新","旧":"舊","好":"好","坏":"壞","真":"真","假":"假","正":"正","负":"負","增":"增","减":"減","升":"升","降":"降","涨":"漲","跌":"跌","稳":"穩","定":"定","变":"變","化":"化","动":"動","静":"靜","活":"活","跃":"躍","热":"熱","冷":"冷","温":"溫","凉":"涼","干":"乾","湿":"濕","净":"淨","脏":"髒","洁":"潔","污":"汙","环":"環","境":"境","保":"保","护":"護","绿":"綠","蓝":"藍","红":"紅","黄":"黃","白":"白","黑":"黑","金":"金","银":"銀","铜":"銅","铁":"鐵","铝":"鋁","锌":"鋅","铅":"鉛","锡":"錫","镍":"鎳","钴":"鈷","锂":"鋰","稀":"稀","土":"土","矿":"礦","产":"產","能":"能","源":"源","电":"電","力":"力","核":"核","风":"風","光":"光","伏":"伏","氢":"氫","储":"儲","能":"能","电":"電","池":"池","芯":"芯","片":"片","半":"半","导":"導","体":"體","集":"集","成":"成","电":"電","路":"路","晶":"晶","圆":"圓","封":"封","装":"裝","测":"測","试":"試","设":"設","计":"計","制":"製","造":"造","加":"加","工":"工","生":"生","产":"產","销":"銷","售":"售","服":"服","务":"務","咨":"諮","询":"詢","管":"管","理":"理","投":"投","资":"資","融":"融","资":"資","贷":"貸","款":"款","存":"存","款":"款","利":"利","息":"息","汇":"匯","率":"率","股":"股","票":"票","债":"債","券":"券","基":"基","金":"金","保":"保","险":"險","信":"信","托":"託","租":"租","赁":"賃","房":"房","地":"地","产":"產","建":"建","筑":"築","工":"工","程":"程","材":"材","料":"料","钢":"鋼","铁":"鐵","水":"水","泥":"泥","玻":"玻","璃":"璃","陶":"陶","瓷":"瓷","塑":"塑","料":"料","橡":"橡","胶":"膠","化":"化","工":"工","医":"醫","药":"藥","生":"生","物":"物","科":"科","技":"技","健":"健","康":"康","医":"醫","疗":"療","器":"器","械":"械","食":"食","品":"品","饮":"飲","料":"料","酒":"酒","烟":"煙","草":"草","农":"農","业":"業","林":"林","牧":"牧","渔":"漁","养":"養","殖":"殖","种":"種","植":"植","加":"加","工":"工","零":"零","售":"售","批":"批","发":"發","电":"電","商":"商","平":"平","台":"台","互":"互","联":"聯","网":"網","移":"移","动":"動","通":"通","信":"信","广":"廣","播":"播","电":"電","视":"視","影":"影","视":"視","娱":"娛","乐":"樂","游":"遊","戏":"戲","体":"體","育":"育","教":"教","育":"育","培":"培","训":"訓","旅":"旅","游":"遊","酒":"酒","店":"店","餐":"餐","饮":"飲","物":"物","流":"流","快":"快","递":"遞","仓":"倉","储":"儲","运":"運","输":"輸","航":"航","运":"運","港":"港","口":"口","机":"機","场":"場","铁":"鐵","路":"路","公":"公","路":"路","桥":"橋","梁":"梁","隧":"隧","道":"道","电":"電","力":"力","燃":"燃","气":"氣","水":"水","务":"務","环":"環","保":"保","污":"汙","水":"水","处":"處","理":"理","垃":"垃","圾":"圾","回":"回","收":"收","再":"再","生":"生","资":"資","源":"源"};
 function s2t(str){if(!str)return str;return String(str).split('').map(function(ch){return S2T[ch]||ch}).join('')}
@@ -88,10 +103,11 @@ function fetchQ(codes){
         if(raw){
           var p = raw.split('~');
           var price = parseFloat(p[3]) || 0;
-          var prev = parseFloat(p[4]) || price;
+          var prevReal = parseFloat(p[4]) || 0;
+          var prev = prevReal || price;
           var pct = (price > 0 && prev > 0) ? ((price - prev) / prev * 100) : 0;
           if(price > 0){
-            o._indices.push({ name: it.name, symbol: it.symbol, price: price, pct: pct });
+            o._indices.push({ name: it.name, symbol: it.symbol, price: price, pct: pct, prev: prevReal > 0 ? prevReal : null });
           }
         }
       });
@@ -102,7 +118,8 @@ function fetchQ(codes){
         if(!raw) return;
         var p = raw.split('~');
         var price = parseFloat(p[3]) || 0;
-        var prev = parseFloat(p[4]) || price;
+        var prevReal = parseFloat(p[4]) || 0;
+        var prev = prevReal || price;
         if(!price) price = prev;
         if(!price) return;
         var high = parseFloat(p[33]) || price;
@@ -133,6 +150,7 @@ function fetchQ(codes){
           name: nameOf(code, p[1]),
           price: price,
           prev: prev,
+          prevReal: prevReal > 0 ? prevReal : null,
           open: parseFloat(p[5]) || price,
           high: high,
           low: low,
@@ -312,6 +330,8 @@ async function refreshData(){
           code: s.code,
           name: s.name,
           change_pct: s.pct.toFixed(2),
+          price: s.price,
+          prev: s.prevReal,
           dim: aiResult.dimCount,
           dim_tag: aiResult.rating,
           vol_ratio: (s.amount / 1e7).toFixed(1)
@@ -321,7 +341,7 @@ async function refreshData(){
       var up = s.pct > 0.05, down = s.pct < -0.05;
       var bc = up ? 'border-emerald-500' : down ? 'border-red-500' : 'border-zinc-600';
       var tc = up ? 'text-emerald-400' : down ? 'text-red-400' : 'text-zinc-300';
-      box.innerHTML += '<div class="card-bg p-3 rounded-xl border-2 '+bc+' flex justify-between items-center"><div onclick="pick(\''+s.code+'\')" class="flex-1 cursor-pointer"><div class="font-black gold-light">'+s.name+'</div><div class="text-[11px] text-zinc-400">HK.'+s.code+' 成交額 '+fmtAmt(s.amount)+'</div></div><div class="flex gap-2 items-center"><div onclick="pick(\''+s.code+'\')" class="text-right cursor-pointer"><div class="font-black '+tc+'">$'+fmtP(s.price)+'</div><div class="text-xs '+tc+'">'+(s.pct>0?'+':'')+s.pct.toFixed(2)+'%</div></div><button onclick="delWatch(\''+s.code+'\')" class="w-6 h-6 rounded-full bg-zinc-800">X</button></div></div>';
+      box.innerHTML += '<div class="card-bg p-3 rounded-xl border-2 '+bc+' flex justify-between items-center"><div onclick="pick(\''+s.code+'\')" class="flex-1 cursor-pointer"><div class="font-black gold-light">'+s.name+'</div><div class="text-[11px] text-zinc-400">HK.'+s.code+' 成交額 '+fmtAmt(s.amount)+'</div></div><div class="flex gap-2 items-center"><div onclick="pick(\''+s.code+'\')" class="text-right cursor-pointer"><div class="font-black '+tc+'">$'+fmtP(s.price)+'</div><div class="text-xs '+tc+'">'+fmtPctAmt(s.pct,s.price,s.prevReal)+'</div></div><button onclick="delWatch(\''+s.code+'\')" class="w-6 h-6 rounded-full bg-zinc-800">X</button></div></div>';
       
       if(!ticks[s.code]) ticks[s.code] = [];
       ticks[s.code].push(s.price);
@@ -337,6 +357,7 @@ async function refreshData(){
           if (data[code]) {
             item.price = data[code].price;
             item.change_pct = data[code].pct.toFixed(2);
+            item.prev = data[code].prevReal;
             item.amount = data[code].amount;
           }
         });
@@ -352,7 +373,8 @@ async function refreshData(){
       document.getElementById('s-code').innerText = 'HK.' + s2.code;
       document.getElementById('s-price').innerText = '$' + fmtP(s2.price);
       var el = document.getElementById('s-change');
-      el.innerText = (s2.pct >= 0 ? '+' : '') + s2.pct.toFixed(2) + '%';
+      el.innerText = fmtPctAmt(s2.pct, s2.price, s2.prevReal);
+      el.className = 'text-sm ' + (s2.pct > 0.05 ? 'text-emerald-400' : s2.pct < -0.05 ? 'text-red-400' : 'text-zinc-300');
       document.getElementById('s-amount').innerText = '成交額 ' + fmtAmt(s2.amount) + ' / ' + fmtAmt(s2.vol) + '股';
       document.getElementById('d-open').innerText = '$' + fmtP(s2.open);
       document.getElementById('d-prev').innerText = '$' + fmtP(s2.prev);
@@ -403,7 +425,7 @@ function renderIndicesBar(idxs) {
     idxHtml += '<div class="card-bg p-2 rounded-xl border border-zinc-800 text-center">' +
       '<div class="text-[11px] text-zinc-400 font-bold">' + idx.name + '</div>' +
       '<div class="font-black ' + tc + ' text-[13px]">' + idx.price.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2}) + '</div>' +
-      '<div class="text-[10px] ' + tc + '">' + sign + idx.pct.toFixed(2) + '%</div>' +
+      '<div class="text-[10px] ' + tc + '">' + fmtPctAmt(idx.pct, idx.price, idx.prev, 2) + '</div>' +
     '</div>';
   }
   idxBox.innerHTML = idxHtml;
@@ -438,7 +460,7 @@ function renderGlobalBar(){
       var up = q.pct >= 0;
       tc = up ? 'text-emerald-400' : 'text-red-400';
       priceHtml = (c.usd ? '$' : '') + q.price.toLocaleString(undefined, {minimumFractionDigits:c.dec, maximumFractionDigits:c.dec});
-      pctHtml = (up ? '+' : '') + q.pct.toFixed(2) + '%';
+      pctHtml = fmtPctAmt(q.pct, q.price, q.prev, c.dec);
     } else {
       tc = 'text-zinc-500';
       priceHtml = '--';
@@ -466,8 +488,8 @@ function fetchGlobalQuotes(hostIdx){
       var diff = data && data.data && data.data.diff;
       if(diff && diff.length){
         diff.forEach(function(d){
-          var price = parseFloat(d.f2), pct = parseFloat(d.f3);
-          if(d.f12 && price > 0 && !isNaN(pct)) globalQuoteMap[d.f12] = { price: price, pct: pct };
+          var price = parseFloat(d.f2), pct = parseFloat(d.f3), prev = parseFloat(d.f18);
+          if(d.f12 && price > 0 && !isNaN(pct)) globalQuoteMap[d.f12] = { price: price, pct: pct, prev: prev > 0 ? prev : null };
         });
         renderGlobalBar();
         return;
@@ -487,7 +509,7 @@ function fetchBtcQuote(){
     .then(function(d){
       var b = d && d.bitcoin;
       if(b && b.usd > 0){
-        globalQuoteMap['BTC'] = { price: b.usd, pct: (typeof b.usd_24h_change === 'number' ? b.usd_24h_change : 0) };
+        globalQuoteMap['BTC'] = { price: b.usd, pct: (typeof b.usd_24h_change === 'number' ? b.usd_24h_change : 0), prev: null };
         renderGlobalBar();
       }
     })
@@ -646,7 +668,7 @@ function renderHotList(){
         '</div>' +
         '<div class="text-[10px] text-zinc-500">HK.'+code+(consecHtml ? ' '+consecHtml : '')+((typeof w !== 'undefined' && w.indexOf(code) >= 0) ? ' <span class="text-[9px] px-1.5 py-0.5 rounded border bg-yellow-500/20 text-yellow-300 border-yellow-500/40">⭐自選異動</span>' : '')+'</div>' +
         '<div class="flex justify-between items-center mt-1">' +
-          '<div class="'+tc+' font-bold text-[12px]">'+(up?'+':'')+(s.change_pct||0)+'%</div>' +
+          '<div class="'+tc+' font-bold text-[11px] whitespace-nowrap">'+fmtPctAmt(Number(s.change_pct||0), s.price, s.prev)+'</div>' +
           '<div class="text-[9px] text-zinc-400">'+extraInfo+'</div>' +
         '</div>' +
       '</div>';
